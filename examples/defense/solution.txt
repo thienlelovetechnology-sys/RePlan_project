@@ -1,0 +1,1 @@
+Miền phẳng quay quanh Ox tạo thiết diện tròn bán kính r = x². Diện tích thiết diện A(x) = πr² = πx⁴. Thể tích V = π∫₀² x⁴ dx = π[x⁵/5]₀² = 32π/5. Kết quả là 32π/5 đơn vị thể tích.

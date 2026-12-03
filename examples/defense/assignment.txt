@@ -1,0 +1,1 @@
+Bài tập lớn: Tính thể tích vật thể tròn xoay. Cho miền phẳng giới hạn bởi y = x², y = 0, x = 0 và x = 2. Tính thể tích khi quay miền quanh trục Ox. Trình bày phương pháp, phép tính và kết luận.

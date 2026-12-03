@@ -1,0 +1,6 @@
+{
+  "name": "RePlan AI",
+  "description": "AI Learning Resilience Coach - predicts study failure risks, diagnoses friction, and simulates personalized recovery plans.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
