@@ -1,4 +1,4 @@
-import { RagDocument } from '../types';
+import { RagDocument } from '../types.js';
 
 export const ragKnowledgeBase: RagDocument[] = [
   {

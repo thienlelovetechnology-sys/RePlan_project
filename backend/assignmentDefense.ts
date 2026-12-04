@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { defenseLevels, questionSource, requirementStatuses } from '../src/defense/assignmentDefense';
-import type { AnalysisPoint, AssignmentAnalysis, DefenseDocuments, DefenseLevel, DefenseOptions, DefenseTurn, GroundedQuestion, Requirement } from '../src/defense/assignmentDefense';
-import type { GuideStep, Source } from '../src/defense/pipeline';
-import type { Grounding } from './defenseGrounding';
+import { defenseLevels, questionSource, requirementStatuses } from '../src/defense/assignmentDefense.js';
+import type { AnalysisPoint, AssignmentAnalysis, DefenseDocuments, DefenseLevel, DefenseOptions, DefenseTurn, GroundedQuestion, Requirement } from '../src/defense/assignmentDefense.js';
+import type { GuideStep, Source } from '../src/defense/pipeline.js';
+import type { Grounding } from './defenseGrounding.js';
 
 export type RunDefenseModel = (instructions: string, parts: { text: string }[], schema?: unknown) => Promise<any>;
 const text = (value: unknown, limit = 1000): value is string => typeof value === 'string' && value.trim().length > 0 && value.length <= limit;

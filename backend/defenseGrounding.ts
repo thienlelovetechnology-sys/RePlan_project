@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import type { DefenseDocuments } from '../src/defense/assignmentDefense';
-import type { Source, UploadDocument } from '../src/defense/pipeline';
+import type { DefenseDocuments } from '../src/defense/assignmentDefense.js';
+import type { Source, UploadDocument } from '../src/defense/pipeline.js';
 
 const MAX_PAGES = 150;
 const MAX_TEXT = 350_000;

@@ -1,13 +1,13 @@
-import { hostedRedis } from './hostedWorkspace';
+import { hostedRedis } from './hostedWorkspace.js';
 import express from 'express';
 import type { Router } from 'express';
 import { GoogleGenAI } from '@google/genai';
-import { assessmentPrompt, assessmentResponseSchema, buildAssessment, readTiming } from './presentationAssessment';
-import { analyzeAssignment, assessTurn, prepareQuestions, QuestionGroundingError, readOptions } from './assignmentDefense';
-import { loadGrounding } from './defenseGrounding';
-import { geminiStatus, generateWithGemini, type GeminiProgress } from './gemini';
-import type { GroundedQuestion } from '../src/defense/assignmentDefense';
-import type { DefensePlan, Feedback, UploadDocument, Source } from '../src/defense/pipeline';
+import { assessmentPrompt, assessmentResponseSchema, buildAssessment, readTiming } from './presentationAssessment.js';
+import { analyzeAssignment, assessTurn, prepareQuestions, QuestionGroundingError, readOptions } from './assignmentDefense.js';
+import { loadGrounding } from './defenseGrounding.js';
+import { geminiStatus, generateWithGemini, type GeminiProgress } from './gemini.js';
+import type { GroundedQuestion } from '../src/defense/assignmentDefense.js';
+import type { DefensePlan, Feedback, UploadDocument, Source } from '../src/defense/pipeline.js';
 
 // Isolated endpoints: existing API and global JSON limits are unchanged.
 const MAX_BYTES = 4 * 1024 * 1024;

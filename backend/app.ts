@@ -1,9 +1,9 @@
 import express from 'express';
-import { hostedWorkspace } from './hostedWorkspace';
+import { hostedWorkspace } from './hostedWorkspace.js';
 import { readFileSync } from 'node:fs';
-import { createDefenseRouter } from './defense';
-import { createKnowledgeWorkspaceRouter } from './knowledgeWorkspace';
-import { generateWithGemini, describeGeminiError } from './gemini';
+import { createDefenseRouter } from './defense.js';
+import { createKnowledgeWorkspaceRouter } from './knowledgeWorkspace.js';
+import { generateWithGemini, describeGeminiError } from './gemini.js';
 import { GoogleGenAI, Type } from '@google/genai';
 import OpenAI from 'openai';
 import {
@@ -15,8 +15,8 @@ import {
   seedStateSnapshot,
   seedRecoverySimulations,
   seedAdaptationLogs,
-} from '../src/data/seedData';
-import { ragKnowledgeBase } from '../src/data/ragKnowledgeBase';
+} from '../src/data/seedData.js';
+import { ragKnowledgeBase } from '../src/data/ragKnowledgeBase.js';
 import {
   Task,
   StudySession,
@@ -28,7 +28,7 @@ import {
   RecoveryDiagnosis,
   RecoveryPlanChange,
   RecoveryPreview,
-} from '../src/types';
+} from '../src/types.js';
 
 const app = express();
 const health: express.RequestHandler = (_req, res) => {

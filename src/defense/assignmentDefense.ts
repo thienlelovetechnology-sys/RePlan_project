@@ -1,4 +1,4 @@
-﻿import type { DefensePlan, Source, UploadDocument } from './pipeline';
+﻿import type { DefensePlan, Source, UploadDocument } from './pipeline.js';
 
 export type PanelStyle = 'supportive' | 'standard' | 'strict';
 export type DefenseLevel = 1 | 2 | 3;

@@ -8,11 +8,12 @@
     "build": "npm run build:web && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=build/server.cjs",
     "start": "node build/server.cjs --production",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
-    "lint": "tsc --noEmit",
+    "lint": "tsc --noEmit && npm run check:api",
     "test:ui": "node scripts/ui-smoke.mjs",
     "test:defense": "node scripts/defense-smoke.mjs",
     "test:defense:http": "node scripts/defense-http.mjs",
-    "build:web": "vite build",
+    "build:web": "npm run check:api && vite build",
+    "check:api": "tsc -p tsconfig.api.json",
     "test:hosted": "node scripts/hosted-smoke.mjs"
   },
   "dependencies": {

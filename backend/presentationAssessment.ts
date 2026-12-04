@@ -1,5 +1,5 @@
-import { rubric, type AssessmentEvidence, type AssessmentObservation, type ContentCriterion, type CriterionResult, type PracticeTiming, type PresentationAssessment } from '../src/defense/assessment';
-import type { Source, UploadDocument } from '../src/defense/pipeline';
+import { rubric, type AssessmentEvidence, type AssessmentObservation, type ContentCriterion, type CriterionResult, type PracticeTiming, type PresentationAssessment } from '../src/defense/assessment.js';
+import type { Source, UploadDocument } from '../src/defense/pipeline.js';
 
 const nonEmpty = (value: unknown, max: number): value is string =>
   typeof value === 'string' && value.trim().length > 0 && value.length <= max;

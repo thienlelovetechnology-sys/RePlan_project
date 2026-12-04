@@ -3,8 +3,8 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { GoogleGenAI } from '@google/genai';
-import { geminiStatus, generateWithGemini } from './gemini';
-import type { HubCitation, HubSource, StudyItem, Tool } from '../src/knowledge/types';
+import { geminiStatus, generateWithGemini } from './gemini.js';
+import type { HubCitation, HubSource, StudyItem, Tool } from '../src/knowledge/types.js';
 
 const limit = 4 * 1024 * 1024;
 const documentId = (content: string | Buffer) => createHash('sha256').update(content).digest('hex');

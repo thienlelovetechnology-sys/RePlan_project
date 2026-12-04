@@ -1,10 +1,10 @@
 ﻿import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { createRequire } from 'node:module';
-import { build } from 'esbuild';
+import { cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 async function listen(listener) {
   const server = createServer(listener);
@@ -51,18 +51,25 @@ Object.assign(process.env, {
   UPSTASH_REDIS_REST_URL: redis.url, UPSTASH_REDIS_REST_TOKEN: 'test',
   GEMINI_API_KEY: '', API_KEY: '',
 });
-const require = createRequire(import.meta.url);
 const servers = [];
 try {
-  const bundle = join(folder, 'api.cjs');
+  const artifact = process.argv[2];
+  const output = artifact ? resolve(artifact) : join(folder, 'compiled');
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
   const entry = 'api/replan.ts';
   assert.ok(config.functions[entry]);
   assert.deepEqual(config.rewrites[0], { source: '/api/:path*', destination: '/api/replan?__replan_api_path=:path*' });
-  await build({ entryPoints: [entry], outfile: bundle, bundle: true, platform: 'node', packages: 'external' });
+  if (!artifact) {
+    execFileSync(process.execPath, [
+      fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url)),
+      '-p', 'tsconfig.api.json', '--noEmit', 'false', '--outDir', output,
+    ], { stdio: 'inherit' });
+  }
   async function newInstance() {
-    delete require.cache[require.resolve(bundle)];
-    const instance = await listen(require(bundle).default);
+    const directory = join(folder, `instance-${servers.length}`);
+    await cp(output, directory, { recursive: true });
+    const { default: handler } = await import(pathToFileURL(join(directory, 'api', 'replan.js')).href);
+    const instance = await listen(handler);
     servers.push(instance.server);
     return instance.url;
   }
@@ -73,7 +80,7 @@ try {
   const health = await fetch(a + rewritten('/api/health'));
   assert.equal(health.status, 200);
   assert.deepEqual(await health.json(), { ok: true, service: 'replan-api' });
-  for (const route of ['availability', 'courses', 'debt', 'state', 'knowledge/mastery', 'defense/capabilities']) {
+  for (const route of ['availability', 'courses', 'debt', 'state', 'schedule', 'knowledge/mastery', 'defense/capabilities']) {
     const path = '/api/v1/' + route;
     for (const target of [path, rewritten(path)]) {
       const response = await fetch(a + target, { headers });

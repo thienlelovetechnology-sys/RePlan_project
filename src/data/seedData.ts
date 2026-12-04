@@ -7,7 +7,7 @@ import {
   StudentStateSnapshot,
   RecoverySimulation,
   ModelAdaptationLog,
-} from '../types';
+} from '../types.js';
 
 export const seedStudent: StudentProfile = {
   id: 'alex-001',
