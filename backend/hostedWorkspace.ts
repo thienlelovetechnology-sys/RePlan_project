@@ -45,12 +45,29 @@ export function hostedRedis() {
 export function hostedWorkspace(capture: () => unknown, restore: (saved: any) => void): RequestHandler {
   const initialState = JSON.stringify(capture());
   const storage = hostedRedis();
-  const password = process.env.REPLAN_OWNER_PASSWORD;
-  const expected = password && password.length >= 24 ? digest(`replan:${password}`) : null;
+const password = process.env.REPLAN_OWNER_PASSWORD;
+const expected =
+  password && password.length >= 24
+    ? digest(`replan:${password}`)
+    : null;
+
+console.log('[RePlan Hosting Config]', {
+  redisUrl: Boolean(process.env.UPSTASH_REDIS_REST_URL),
+  redisToken: Boolean(process.env.UPSTASH_REDIS_REST_TOKEN),
+  passwordConfigured: Boolean(password),
+  passwordLength: password?.length ?? 0,
+  passwordValid: Boolean(password && password.length >= 24),
+  vercelEnv: process.env.VERCEL_ENV,
+});
 
   return async (req, res, next) => {
     res.setHeader('Cache-Control', 'private, no-store');
-    if (!storage || !expected) { res.status(503).json({ error: 'RePlan hosting is not configured.' }); return; }
+if (!storage || !expected) {
+  res.status(503).json({
+    error: 'RePlan hosting is not configured.'
+  });
+  return;
+}
     const { db, prefix } = storage;
     const auth = req.get('authorization') ?? '';
     const credentials = /^Basic ([A-Za-z0-9+/=]+)$/i.exec(auth)?.[1];
