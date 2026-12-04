@@ -1,10 +1,26 @@
 ﻿import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 import { once } from 'node:events';
 import { cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const artifact = process.argv[2] && resolve(process.argv[2]);
+if (artifact && process.argv[3] !== '--isolated') {
+  // Run outside the repo so missing dependencies cannot resolve from the checkout.
+  // Windows releases the native canvas binary when this child exits.
+  const directory = await mkdtemp(join(tmpdir(), 'replan-function-test-'));
+  try {
+    execFileSync(process.execPath, [fileURLToPath(import.meta.url), artifact, '--isolated'], {
+      cwd: directory, stdio: 'inherit', windowsHide: true,
+    });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+  process.exit(0);
+}
 
 async function listen(listener) {
   const server = createServer(listener);
@@ -14,9 +30,15 @@ async function listen(listener) {
 }
 
 const data = new Map();
+let rejectRedisAuth = false;
 const redis = await listen(async (req, res) => {
   let body = '';
   for await (const chunk of req) body += chunk;
+  if (rejectRedisAuth) {
+    res.writeHead(401, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'private provider detail' }));
+    return;
+  }
   const [command, key, ...args] = JSON.parse(body);
   let result;
   if (command === 'GET') result = data.get(key) ?? null;
@@ -42,9 +64,10 @@ const redis = await listen(async (req, res) => {
   res.end(JSON.stringify({ result }));
 });
 
-const scratch = join(process.cwd(), 'tmp');
-await mkdir(scratch, { recursive: true });
-const folder = await mkdtemp(join(scratch, 'hosted-'));
+const project = process.cwd();
+const scratch = join(project, 'tmp');
+if (!artifact) await mkdir(scratch, { recursive: true });
+const folder = artifact ? project : await mkdtemp(join(scratch, 'hosted-'));
 const password = 'test-owner-password-not-a-secret';
 Object.assign(process.env, {
   VERCEL_ENV: 'preview', REPLAN_OWNER_PASSWORD: password,
@@ -53,7 +76,6 @@ Object.assign(process.env, {
 });
 const servers = [];
 try {
-  const artifact = process.argv[2];
   const output = artifact ? resolve(artifact) : join(folder, 'compiled');
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
   const entry = 'api/replan.ts';
@@ -74,9 +96,23 @@ try {
     return instance.url;
   }
   const a = await newInstance();
+  if (artifact) process.chdir(join(folder, 'instance-0'));
   const b = await newInstance();
   const headers = { authorization: 'Basic ' + Buffer.from('replan:' + password).toString('base64') };
   const rewritten = (route) => '/api/replan?__replan_api_path=' + encodeURIComponent(route.slice('/api/'.length));
+  const errors = [];
+  const originalError = console.error;
+  try {
+    rejectRedisAuth = true;
+    console.error = (...args) => errors.push(args);
+    const unavailable = await fetch(a + rewritten('/api/v1/defense/capabilities'), { headers });
+    assert.equal(unavailable.status, 503);
+    assert.deepEqual(await unavailable.json(), { error: 'Workspace storage is temporarily unavailable.' });
+  } finally {
+    console.error = originalError;
+    rejectRedisAuth = false;
+  }
+  assert.deepEqual(errors, [['[RePlan workspace]', { stage: 'quota', reason: 'redis_http', status: 401 }]]);
   const health = await fetch(a + rewritten('/api/health'));
   assert.equal(health.status, 200);
   assert.deepEqual(await health.json(), { ok: true, service: 'replan-api' });
@@ -107,6 +143,14 @@ try {
   const file = await post(c, rewritten('/api/v1/knowledge/workspace/upload'), { name: 'hosted.txt', mime: 'text/plain', content: 'Hosted fixture text.' });
   assert.equal(file.status, 201);
   assert.deepEqual((await file.json()).pages, ['Hosted fixture text.']);
+  for (const [name, expected] of [['assignment.pdf', 'Find the volume'], ['solution.pdf', '32*pi/5 cubic units']]) {
+    const content = await readFile(new URL('../examples/defense/' + name, import.meta.url), 'base64');
+    const uploaded = await post(c, rewritten('/api/v1/knowledge/workspace/upload'), { name, mime: 'application/pdf', content });
+    assert.equal(uploaded.status, 201, 'Packaged Function should extract ' + name);
+    const { pages } = await uploaded.json();
+    assert.equal(pages.length, 1);
+    assert.ok(pages[0].includes(expected));
+  }
   const bytes = Buffer.alloc(4 * 1024 * 1024, 32);
   bytes.write('%PDF-1.4\n');
   const document = { name: 'request-size.pdf', mime: 'application/pdf', content: bytes.toString('base64') };
@@ -119,6 +163,7 @@ try {
   }
   console.log('Hosted API passed authentication, cross-origin rejection, 404, persistence across instances, upload and distributed AI quota.');
 } finally {
+  if (artifact) process.chdir(project);
   for (const s of [...servers, redis.server]) await new Promise(resolve => s.close(resolve));
-  await rm(folder, { recursive: true, force: true });
+  if (!artifact) await rm(folder, { recursive: true, force: true });
 }

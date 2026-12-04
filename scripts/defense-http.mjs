@@ -50,9 +50,18 @@ try {
     await request('POST', defense + path, {}, 400);
   }
   assert.equal((await request('POST', defense + '/assignment/missing', {}, 404)).code, 'DEFENSE_ROUTE_NOT_FOUND');
-  const documents = Object.fromEntries(await Promise.all(['assignment', 'solution'].map(async role => [
-    role, { name: role + '.txt', mime: 'text/plain', content: await readFile(new URL(`../examples/defense/${role}.txt`, import.meta.url), 'utf8') },
-  ])));
+  const documents = {};
+  const pageText = {};
+  for (const [role, expected] of [['assignment', 'Find the volume'], ['solution', '32*pi/5 cubic units']]) {
+    const name = role + '.pdf';
+    const content = await readFile(new URL('../examples/defense/' + name, import.meta.url), 'base64');
+    documents[role] = { name, mime: 'application/pdf', content };
+    const file = await request('POST', '/api/v1/knowledge/workspace/upload', documents[role], 201);
+    assert.equal(file.kind, 'pdf');
+    assert.equal(file.pages.length, 1);
+    assert.ok(file.pages[0].includes(expected), name + ' must retain its own page text');
+    pageText[role] = file.pages[0].replace(/\s+/g, ' ');
+  }
   if (!live) {
     await request('POST', defense + '/assignment/analyze', { ...documents, options }, 503);
   } else {
@@ -68,6 +77,8 @@ try {
     for (const initial of questions) {
       let question = initial;
       for (let depth = 0; question && depth <= 2; depth++) {
+        assert.equal(question.page, 1);
+        assert.ok(pageText[question.sourceRole.toLowerCase()].includes(question.evidence.replace(/\s+/g, ' ')));
         const answer = question.expectedAnswer;
         const { turn } = await request('POST', defense + '/assignment/turn', { ...documents, options, question, answer, depth }, 200);
         turns.push({ question, answer });
@@ -86,6 +97,7 @@ try {
       assessment: { ...documents, elapsedSeconds: null, targetSeconds: 180 },
     }, 200);
     assert.equal(result.assessment.criteria.length, 6);
+    assert.ok(Number.isFinite(result.assessment.total), 'Expected an AI assessment score');
     assert.equal(result.assessment.criteria.find(item => item.id === 'timing').score, null);
   }
   const created = await request('POST', '/api/v1/schedule/add', {
