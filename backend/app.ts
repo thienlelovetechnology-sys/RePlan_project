@@ -31,6 +31,10 @@ import {
 } from '../src/types';
 
 const app = express();
+const health: express.RequestHandler = (_req, res) => {
+  res.set('Cache-Control', 'no-store').json({ ok: true, service: 'replan-api' });
+};
+app.get('/api/health', health);
 app.use('/api/v1/defense', createDefenseRouter());
 app.use('/api/v1/knowledge/workspace', createKnowledgeWorkspaceRouter());
 app.use(express.json());
@@ -3405,6 +3409,7 @@ export default app;
 
 export function createHostedApp() {
   const hosted = express();
+  hosted.get('/api/health', health);
   hosted.use(hostedWorkspace(capture, restoreHostedState), app);
   return hosted;
 }

@@ -2,7 +2,7 @@
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { once } from 'node:events';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { build } from 'esbuild';
 
@@ -55,7 +55,11 @@ const require = createRequire(import.meta.url);
 const servers = [];
 try {
   const bundle = join(folder, 'api.cjs');
-  await build({ entryPoints: ['api/[...path].ts'], outfile: bundle, bundle: true, platform: 'node', packages: 'external' });
+  const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const entry = 'api/replan.ts';
+  assert.ok(config.functions[entry]);
+  assert.deepEqual(config.rewrites[0], { source: '/api/:path*', destination: '/api/replan?__replan_api_path=:path*' });
+  await build({ entryPoints: [entry], outfile: bundle, bundle: true, platform: 'node', packages: 'external' });
   async function newInstance() {
     delete require.cache[require.resolve(bundle)];
     const instance = await listen(require(bundle).default);
@@ -65,6 +69,19 @@ try {
   const a = await newInstance();
   const b = await newInstance();
   const headers = { authorization: 'Basic ' + Buffer.from('replan:' + password).toString('base64') };
+  const rewritten = (route) => '/api/replan?__replan_api_path=' + encodeURIComponent(route.slice('/api/'.length));
+  const health = await fetch(a + rewritten('/api/health'));
+  assert.equal(health.status, 200);
+  assert.deepEqual(await health.json(), { ok: true, service: 'replan-api' });
+  for (const route of ['availability', 'courses', 'debt', 'state', 'knowledge/mastery', 'defense/capabilities']) {
+    const path = '/api/v1/' + route;
+    for (const target of [path, rewritten(path)]) {
+      const response = await fetch(a + target, { headers });
+      assert.equal(response.status, 200, path);
+      assert.match(response.headers.get('content-type'), /application\/json/);
+    }
+    console.log('Hosted GET', path, '200');
+  }
   const post = (url, route, value) => fetch(url + route, {
     method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(value),
   });
@@ -80,14 +97,14 @@ try {
   const current = await (await fetch(c + schedule, { headers })).json();
   assert.ok(current.schedule.some(item => item.nodeTitle === 'Hosted persistence A'));
   assert.ok(current.schedule.some(item => item.nodeTitle === 'Hosted persistence B'));
-  const file = await post(c, '/api/v1/knowledge/workspace/upload', { name: 'hosted.txt', mime: 'text/plain', content: 'Hosted fixture text.' });
+  const file = await post(c, rewritten('/api/v1/knowledge/workspace/upload'), { name: 'hosted.txt', mime: 'text/plain', content: 'Hosted fixture text.' });
   assert.equal(file.status, 201);
   assert.deepEqual((await file.json()).pages, ['Hosted fixture text.']);
   const bytes = Buffer.alloc(4 * 1024 * 1024, 32);
   bytes.write('%PDF-1.4\n');
   const document = { name: 'request-size.pdf', mime: 'application/pdf', content: bytes.toString('base64') };
   const defense = '/api/v1/defense/assignment/analyze';
-  const large = await post(c, defense, { assignment: document, solution: document, options: { style: 'standard', level: 2 } });
+  const large = await post(c, rewritten(defense), { assignment: document, solution: document, options: { style: 'standard', level: 2 } });
   assert.equal(large.status, 503, 'The 10.67 MiB JSON must reach the missing-Gemini check');
   assert.match(JSON.stringify(await large.json()), /GEMINI|Gemini/);
   for (let i = 0; i < 12; i++) {
