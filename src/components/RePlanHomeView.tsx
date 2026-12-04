@@ -37,7 +37,7 @@ export const RePlanHomeView: React.FC<RePlanHomeViewProps> = ({
   return (
     <div className="space-y-8 animate-fade-in max-w-5xl mx-auto">
       {/* Top Greeting Header */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+      <div className="bg-active border border-line rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
         <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="space-y-3 relative z-10">
@@ -62,7 +62,7 @@ export const RePlanHomeView: React.FC<RePlanHomeViewProps> = ({
         {/* CARD 1: HỌC (LEARN / ROADMAP) */}
         <div
           onClick={onNavigateToLearn}
-          className="group cursor-pointer bg-gradient-to-b from-slate-900 to-indigo-950/40 border border-indigo-500/30 hover:border-indigo-500 rounded-3xl p-6 shadow-xl space-y-6 flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] hover:shadow-indigo-500/10"
+          className="group cursor-pointer bg-active border border-indigo-500/30 hover:border-indigo-500 rounded-3xl p-6 shadow-xl space-y-6 flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] hover:"
         >
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -93,7 +93,7 @@ export const RePlanHomeView: React.FC<RePlanHomeViewProps> = ({
         {/* CARD 2: LỊCH TRÌNH (SCHEDULE) */}
         <div
           onClick={onNavigateToSchedule}
-          className="group cursor-pointer bg-gradient-to-b from-slate-900 to-cyan-950/40 border border-cyan-500/30 hover:border-cyan-500 rounded-3xl p-6 shadow-xl space-y-6 flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] hover:shadow-cyan-500/10"
+          className="group cursor-pointer bg-active border border-cyan-500/30 hover:border-cyan-500 rounded-3xl p-6 shadow-xl space-y-6 flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] hover:"
         >
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -124,7 +124,7 @@ export const RePlanHomeView: React.FC<RePlanHomeViewProps> = ({
         {/* CARD 3: NỢ HỌC TẬP (LEARNING DEBT) */}
         <div
           onClick={onOpenLearningDebt}
-          className="group cursor-pointer bg-gradient-to-b from-slate-900 to-amber-950/40 border border-amber-500/30 hover:border-amber-500 rounded-3xl p-6 shadow-xl space-y-6 flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] hover:shadow-amber-500/10"
+          className="group cursor-pointer bg-active border border-amber-500/30 hover:border-amber-500 rounded-3xl p-6 shadow-xl space-y-6 flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] hover:"
         >
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -159,7 +159,7 @@ export const RePlanHomeView: React.FC<RePlanHomeViewProps> = ({
         {/* CARD 4: PHỤC HỒI KẾ HOẠCH */}
         <div
           onClick={onNavigateToRecovery}
-          className="group cursor-pointer bg-gradient-to-b from-slate-900 to-purple-950/40 border border-purple-500/30 hover:border-purple-500 rounded-3xl p-6 shadow-xl space-y-6 flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] hover:shadow-purple-500/10"
+          className="group cursor-pointer bg-active border border-purple-500/30 hover:border-purple-500 rounded-3xl p-6 shadow-xl space-y-6 flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] hover:"
         >
           <div className="space-y-4">
             <div className="flex items-center justify-between">

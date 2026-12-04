@@ -78,10 +78,10 @@ export const CourseCreateWizardModal: React.FC<CourseCreateWizardModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-fade-in">
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="course-wizard-title" className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-xl max-h-[92vh] shadow-2xl overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 p-4 animate-fade-in">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="course-wizard-title" className="bg-slate-900 border border-line rounded-3xl w-full max-w-xl max-h-[92vh] shadow-2xl overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="p-6 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+        <div className="p-6 border-b border-line flex items-center justify-between bg-slate-950/60">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-2xl bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center">
               <Brain className="w-5 h-5" />
@@ -112,7 +112,7 @@ export const CourseCreateWizardModal: React.FC<CourseCreateWizardModalProps> = (
                   value={goalTopic}
                   onChange={(e) => setGoalTopic(e.target.value)}
                   data-autofocus
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-line rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -136,7 +136,7 @@ export const CourseCreateWizardModal: React.FC<CourseCreateWizardModalProps> = (
                 <div data-step-focus tabIndex={-1} className="rounded-2xl border border-emerald-400/25 bg-emerald-400/10 p-5">
                   <div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-300" /><div><h3 className="font-black text-white">Constraint-aware planning engine</h3><p className="mt-2 text-sm leading-6 text-slate-300">RePlan creates a chapter-based sample curriculum and schedules it with deterministic rules. This step does not call an external model or simulate AI output.</p></div></div>
                 </div>
-                <div className="grid gap-2 sm:grid-cols-2"><div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs text-slate-300"><GitBranch className="mb-2 h-4 w-4 text-indigo-300" /><strong className="text-white">Ordered curriculum</strong><br />Prerequisite → lesson → practice.</div><div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs text-slate-300"><CalendarCheck2 className="mb-2 h-4 w-4 text-cyan-300" /><strong className="text-white">Verifiable schedule</strong><br />Respects study days and preferred time.</div></div>
+                <div className="grid gap-2 sm:grid-cols-2"><div className="rounded-xl border border-line bg-slate-950/60 p-3 text-xs text-slate-300"><GitBranch className="mb-2 h-4 w-4 text-indigo-300" /><strong className="text-white">Ordered curriculum</strong><br />Prerequisite → lesson → practice.</div><div className="rounded-xl border border-line bg-slate-950/60 p-3 text-xs text-slate-300"><CalendarCheck2 className="mb-2 h-4 w-4 text-cyan-300" /><strong className="text-white">Verifiable schedule</strong><br />Respects study days and preferred time.</div></div>
               </div>
 
               <div className="flex justify-between pt-2">
@@ -164,7 +164,7 @@ export const CourseCreateWizardModal: React.FC<CourseCreateWizardModalProps> = (
                 <select
                   value={availableMinutesPerDay}
                   onChange={(e) => setAvailableMinutesPerDay(Number(e.target.value))}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-line rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500"
                 >
                   <option value={30}>30 minutes / day (gentle)</option>
                   <option value={45}>45 minutes / day (balanced)</option>
@@ -181,18 +181,18 @@ export const CourseCreateWizardModal: React.FC<CourseCreateWizardModalProps> = (
                   max="12"
                   value={targetDurationWeeks}
                   onChange={(e) => setTargetDurationWeeks(Number(e.target.value))}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-line rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div className="space-y-2">
                 <label className="text-xs font-bold text-slate-200">Days you can study:</label>
                 <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-                  {[{ id: 1, label: 'Mon' }, { id: 2, label: 'Tue' }, { id: 3, label: 'Wed' }, { id: 4, label: 'Thu' }, { id: 5, label: 'Fri' }, { id: 6, label: 'Sat' }, { id: 0, label: 'Sun' }].map((day) => <button type="button" key={day.id} onClick={() => setStudyDays((current) => current.includes(day.id) ? current.filter((item) => item !== day.id) : [...current, day.id])} aria-pressed={studyDays.includes(day.id)} className={`focus-ring rounded-xl border py-2.5 text-xs font-black ${studyDays.includes(day.id) ? 'border-indigo-400 bg-indigo-500/20 text-white' : 'border-slate-700 text-slate-500'}`}>{day.label}</button>)}
+                  {[{ id: 1, label: 'Mon' }, { id: 2, label: 'Tue' }, { id: 3, label: 'Wed' }, { id: 4, label: 'Thu' }, { id: 5, label: 'Fri' }, { id: 6, label: 'Sat' }, { id: 0, label: 'Sun' }].map((day) => <button type="button" key={day.id} onClick={() => setStudyDays((current) => current.includes(day.id) ? current.filter((item) => item !== day.id) : [...current, day.id])} aria-pressed={studyDays.includes(day.id)} className={`focus-ring rounded-xl border py-2.5 text-xs font-black ${studyDays.includes(day.id) ? 'border-indigo-400 bg-indigo-500/20 text-white' : 'border-line text-slate-500'}`}>{day.label}</button>)}
                 </div>
               </div>
 
-              <label className="block text-xs font-bold text-slate-200">Preferred study time<input type="time" value={preferredStartTime} onChange={(event) => setPreferredStartTime(event.target.value)} className="focus-ring mt-2 w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-3 text-sm text-white" /></label>
+              <label className="block text-xs font-bold text-slate-200">Preferred study time<input type="time" value={preferredStartTime} onChange={(event) => setPreferredStartTime(event.target.value)} className="focus-ring mt-2 w-full rounded-xl border border-line bg-slate-950 px-4 py-3 text-sm text-white" /></label>
 
               <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/10 p-3 text-xs leading-5 text-cyan-100">After creation, every neuron lesson will appear in your schedule in chapter order and avoid your specified busy times.</div>
 
@@ -224,13 +224,13 @@ export const CourseCreateWizardModal: React.FC<CourseCreateWizardModalProps> = (
                   placeholder="For example: Pass AWS SAA or build and present a full-stack application"
                   value={desiredOutcome}
                   onChange={(e) => setDesiredOutcome(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-line rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-200">Describe your ideal course</label>
-                <textarea rows={4} value={learningPreferences} onChange={(event) => setLearningPreferences(event.target.value)} placeholder="Tell RePlan the depth, pace, learning style, projects, tools, constraints, and topics to emphasize or avoid." className="w-full resize-none rounded-xl border border-slate-800 bg-slate-950 px-4 py-3 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+                <textarea rows={4} value={learningPreferences} onChange={(event) => setLearningPreferences(event.target.value)} placeholder="Tell RePlan the depth, pace, learning style, projects, tools, constraints, and topics to emphasize or avoid." className="w-full resize-none rounded-xl border border-line bg-slate-950 px-4 py-3 text-sm text-white focus:border-indigo-500 focus:outline-none" />
                 <p className="text-[11px] leading-5 text-slate-500">This brief shapes lesson names, practice tasks, preparation, and pacing.</p>
               </div>
 
@@ -241,7 +241,7 @@ export const CourseCreateWizardModal: React.FC<CourseCreateWizardModalProps> = (
                   placeholder="For example: AWS Architecture Guide or a course URL"
                   value={sourceName}
                   onChange={(e) => setSourceName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-line rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -280,7 +280,7 @@ export const CourseCreateWizardModal: React.FC<CourseCreateWizardModalProps> = (
               <button
                 onClick={handleGenerateCourse}
                 disabled={isGenerating}
-                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-black text-xs uppercase tracking-wider shadow-xl transition active:scale-95 disabled:opacity-50 flex items-center justify-center space-x-2"
+                className="w-full py-3.5 rounded-xl bg-active hover:from-indigo-500 hover:to-pink-500 text-white font-black text-xs uppercase tracking-wider shadow-xl transition active:scale-95 disabled:opacity-50 flex items-center justify-center space-x-2"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>{isGenerating ? 'Building the curriculum and schedule…' : 'Generate course and schedule'}</span>

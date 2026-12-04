@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { RePlanDashboardView } from './components/RePlanDashboardView';
+import { deadlineStore } from './study/Deadlines';
 import { apiRequest, jsonRequest } from './services/apiClient';
 
 import {
@@ -97,8 +98,13 @@ export default function App() {
   // Add Task
   const handleAddTask = async (newTaskData: Partial<Task>) => {
     try {
-      await apiRequest('/api/v1/tasks', jsonRequest(newTaskData));
+      const { task } = await apiRequest<{ task: Task }>('/api/v1/tasks', jsonRequest(newTaskData));
       await fetchState();
+      try {
+        deadlineStore.update(previous => ({ ...previous, [task.id]: task }));
+      } catch (error) {
+        console.warn('The task was created but its deadline could not be saved locally', error);
+      }
     } catch (err) {
       console.error('Failed to add task', err);
       throw err;

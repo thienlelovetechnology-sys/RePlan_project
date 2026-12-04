@@ -1,31 +1,36 @@
-﻿# RePlan design system
+﻿# RePlan global design system
 
-## Generator and selection
+## Modern Academic Learning Workspace
 
-UI/UX Pro Max returned Swiss Modernism 2.0, scholarly navy and a paper-like content-first palette for academic productivity workspace minimal document calendar. The education productivity accessible compact query returned Flat Design and Plus Jakarta Sans. RePlan adopts the Swiss grid, content hierarchy and navy hue, plus the second result's flat surfaces and Vietnamese-capable typeface. The existing dark interface informed the neutral dark preference. The generator's newsletter and product-demo patterns are for marketing pages.
+UI/UX Pro Max returned Swiss Modernism 2.0 for the academic productivity workspace query and Flat Design for the student productivity query. RePlan applies the modular grid, a clear reading hierarchy, and calm surfaces. The application uses Inter for Vietnamese and English.
 
-## Tokens
+The Today view prioritizes the next study action, schedule, and due work. The course library groups progress and upcoming study by course. Document tools keep sources visible next to the active task. Recall tools present one prompt at a time and reveal the answer on request.
 
-| Role | Value |
-| --- | --- |
-| Canvas | #17191D |
-| Sidebar and controls | #1E2126 |
-| Section divider | #282C33 |
-| Control border | #414751 |
-| Primary text | #F3F4F6 |
-| Secondary text | #ADB5C1 |
-| Action and focus | #ACC9F0 |
-| Text on action | #172B45 |
+References [StudySmarter](https://www.studysmarter.co.uk/) · [NotebookLM](https://notebooklm.google.com/) · [Classroom Help](https://support.google.com/edu/classroom/answer/6020284?hl=en) · [Quizlet Help](https://help.quizlet.com/hc/en-us/articles/360030986971-Studying-with-Learn)
 
-Use Plus Jakarta Sans with system sans-serif fallback and Lucide line icons. Use 6 px corners for workspace controls and surfaces, 4/8 px spacing increments, and tabular figures for times and counts. Reserve amber for attention, rose for failures and green for completion. Retain course colors where they identify actual courses. Pair each status with text.
+## Global tokens
 
-## Screen patterns
+| Role | Light | Dark |
+| --- | --- | --- |
+| Canvas | #F6F7FB | #191B20 |
+| Surface | #FFFFFF | #22252C |
+| Primary | #4F5FA8 | #AAB7EE |
+| Active | #E9ECF8 | #303951 |
+| Text | #252936 | #E3E5EB |
+| Secondary | #5F6878 | #A4AAB7 |
+| Divider | #E2E5EB | #363A44 |
+| Control outline | #81899B | #788195 |
 
-- Today leads with the next lesson and agenda. A separate overview uses inline labelled metrics and shows any recovery actions.
-- Schedule puts the calendar first, with chronological day and agenda views. Settings follow the schedule. The weekly grid becomes stacked days on narrow screens.
-- Courses uses a register of course titles, current focus and progress. The neuron preview is compact and the weekly calendar follows the register.
-- Knowledge Hub orders sources, conversation and Studio. Visible panes resize as panels are toggled and stack in reading order on narrow screens.
-- Defense Lab puts the active rehearsal or critique next to its outline and progress. Setup keeps uploads beside the example material.
-- Recovery Plan puts backlog review before approval. Each backlog entry keeps its cause and proposed adjustment together.
+Use 14–16 px body text, 24–30 px page titles and Inter weights 400–600. Use the 4 px spacing scale and 6, 10 and 12 px component corners. Use semantic tokens for success, warning and error. Course colors identify courses and source data, with accompanying text.
 
-Keep keyboard focus visible and links and controls reachable at narrow widths. Respect reduced motion. Use borders and type hierarchy for grouping, with filled surfaces reserved for interactive elements and meaningful states.
+Light is the default. The app applies the saved theme at the document root. Existing Defense Lab preferences migrate when no global preference exists. The sidebar is 212 px on desktop and collapses to 72 px. Mobile displays the same navigation across the top.
+
+## Component conventions
+
+- Use shared button, field, card, tab group, badge and progress styles. Form controls retain native keyboard semantics. Legacy Tailwind color utilities resolve to the global tokens while existing feature views are migrated.
+- Use the shared modal surface with existing focus restoration and Escape handling. A dark scrim is separate from the canvas color.
+- Keep labels visible or provide accessible names for icon actions. The collapsed sidebar shows tooltips on hover and keyboard focus.
+- Keep hover and focus states visible in both themes. Respect reduced-motion preferences.
+- Use the shared breadcrumb and theme action on every page. Feature-specific layout belongs in the feature stylesheet and uses the same tokens.
+
+Implementation [designTokens.css](../../src/designTokens.css) · [index.css](../../src/index.css)

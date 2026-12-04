@@ -86,11 +86,11 @@ export const CourseStudyChatView: React.FC<CourseStudyChatViewProps> = ({
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-3xl h-[650px] shadow-2xl overflow-hidden flex flex-col md:flex-row">
+    <div className="bg-slate-900 border border-line rounded-3xl h-[650px] shadow-2xl overflow-hidden flex flex-col md:flex-row">
       {/* LEFT COLUMN: Sources & Course Scope */}
-      <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-slate-800 bg-slate-950/80 p-4 flex flex-col justify-between shrink-0">
+      <div className="w-full md:w-64 border-b md:border-b-0 md:border-r border-line bg-slate-950/80 p-4 flex flex-col justify-between shrink-0">
         <div className="space-y-4">
-          <div className="space-y-1 border-b border-slate-800 pb-3">
+          <div className="space-y-1 border-b border-line pb-3">
             <span className="text-[10px] font-bold text-indigo-400 font-mono uppercase">
               COURSE KNOWLEDGE SCOPE
             </span>
@@ -103,7 +103,7 @@ export const CourseStudyChatView: React.FC<CourseStudyChatViewProps> = ({
               {sources.map((src, i) => (
                 <div
                   key={i}
-                  className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-[11px] text-slate-300 font-mono flex items-center gap-2 truncate"
+                  className="p-2 rounded-xl bg-slate-900 border border-line text-[11px] text-slate-300 font-mono flex items-center gap-2 truncate"
                 >
                   <FileText className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                   <span className="truncate">{src}</span>
@@ -115,7 +115,7 @@ export const CourseStudyChatView: React.FC<CourseStudyChatViewProps> = ({
 
         <button
           onClick={() => setSources((prev) => [...prev, `New_Document_${prev.length + 1}.pdf`])}
-          className="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-indigo-300 flex items-center justify-center space-x-1.5 transition"
+          className="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-line text-xs font-bold text-indigo-300 flex items-center justify-center space-x-1.5 transition"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Add material</span>
@@ -135,7 +135,7 @@ export const CourseStudyChatView: React.FC<CourseStudyChatViewProps> = ({
                 className={`max-w-[85%] p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words ${
                   m.sender === 'user'
                     ? 'bg-indigo-600 text-white rounded-br-none'
-                    : 'bg-slate-950 border border-slate-800 text-slate-200 rounded-bl-none shadow-md'
+                    : 'bg-slate-950 border border-line text-slate-200 rounded-bl-none shadow-md'
                 }`}
               >
                 {m.text}
@@ -143,14 +143,14 @@ export const CourseStudyChatView: React.FC<CourseStudyChatViewProps> = ({
             </div>
           ))}
           {isLoading && (
-            <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 text-slate-300 text-sm w-fit" role="status">
+            <div className="p-3.5 rounded-2xl bg-slate-950 border border-line text-slate-300 text-sm w-fit" role="status">
               Gemini is thinking...
             </div>
           )}
         </div>
 
         {/* Chat Input Bar */}
-        <div className="p-3 border-t border-slate-800 bg-slate-950 flex items-center gap-2">
+        <div className="p-3 border-t border-line bg-slate-950 flex items-center gap-2">
           <input
             type="text"
             value={inputText}
@@ -158,7 +158,7 @@ export const CourseStudyChatView: React.FC<CourseStudyChatViewProps> = ({
             onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
             placeholder={isLoading ? "Waiting for AI response..." : "Ask AI about this course..."}
             disabled={isLoading}
-            className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+            className="flex-1 bg-slate-900 border border-line rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"
           />
           <button
             onClick={handleSendMessage}
@@ -171,8 +171,8 @@ export const CourseStudyChatView: React.FC<CourseStudyChatViewProps> = ({
       </div>
 
       {/* RIGHT COLUMN: Right-side Tools (Quiz & Course Map ONLY) */}
-      <div className="w-full md:w-56 border-t md:border-t-0 md:border-l border-slate-800 bg-slate-950/80 p-4 flex flex-col space-y-4 shrink-0">
-        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono border-b border-slate-800 pb-2">
+      <div className="w-full md:w-56 border-t md:border-t-0 md:border-l border-line bg-slate-950/80 p-4 flex flex-col space-y-4 shrink-0">
+        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono border-b border-line pb-2">
           COURSE TOOLS
         </div>
 
@@ -210,9 +210,9 @@ export const CourseStudyChatView: React.FC<CourseStudyChatViewProps> = ({
 
       {/* Course Map Overlay Modal */}
       {isMapModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 animate-fade-in">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-4xl shadow-2xl p-6 space-y-4">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 p-4 animate-fade-in">
+          <div className="bg-slate-900 border border-line rounded-3xl w-full max-w-4xl shadow-2xl p-6 space-y-4">
+            <div className="flex justify-between items-center border-b border-line pb-3">
               <h3 className="text-lg font-extrabold text-white flex items-center gap-2">
                 <Brain className="w-5 h-5 text-indigo-400" />
                 <span>Neuron Course Map — {course.title}</span>

@@ -47,11 +47,11 @@ export const MiniCourseGraphCover: React.FC<MiniCourseGraphCoverProps> = ({ cour
               {isActive && <circle r={radius + 15} fill="none" stroke={meta.color} strokeWidth="5" opacity="0.35" />}
               <circle
                 r={radius}
-                fill={isGoal ? '#312e81' : meta.soft}
-                stroke={isGoal ? (isCompleted ? '#34d399' : '#fbbf24') : meta.color}
+                fill={isGoal ? 'var(--rp-active)' : meta.soft}
+                stroke={isGoal ? (isCompleted ? 'var(--rp-success)' : 'var(--rp-primary)') : meta.color}
                 strokeWidth={isGoal ? 10 : positioned.role === 'PHASE' ? 7 : 5}
               />
-              <text y={isGoal ? 8 : 5} textAnchor="middle" fill="#f8fafc" fontSize={isGoal ? 28 : 14} fontWeight="900">
+              <text y={isGoal ? 8 : 5} textAnchor="middle" fill="var(--rp-text)" fontSize={isGoal ? 28 : 14} fontWeight="600">
                 {isGoal ? '✦' : positioned.role === 'PHASE' ? `P${positioned.branchIndex + 1}` : positioned.node.status === 'COMPLETED' ? '✓' : '•'}
               </text>
             </g>

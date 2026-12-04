@@ -115,10 +115,10 @@ export const GuidedRecoveryWizard: React.FC<GuidedRecoveryWizardProps> = ({
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 max-w-4xl mx-auto">
+    <div className="bg-slate-900 border border-line rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 max-w-4xl mx-auto">
       {/* Step Indicator Header */}
       {!isCompleted && (
-        <div className="space-y-4 border-b border-slate-800 pb-6">
+        <div className="space-y-4 border-b border-line pb-6">
           <div className="flex items-center justify-between text-xs font-mono text-slate-400">
             <span>BƯỚC {currentStep} / 4</span>
             <span className="text-cyan-400 font-bold">
@@ -132,7 +132,7 @@ export const GuidedRecoveryWizard: React.FC<GuidedRecoveryWizardProps> = ({
           {/* Progress Bar */}
           <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden flex">
             <div
-              className="bg-gradient-to-r from-cyan-500 to-indigo-500 h-full transition-all duration-300"
+              className="bg-active h-full transition-all duration-300"
               style={{ width: `${(currentStep / 4) * 100}%` }}
             />
           </div>
@@ -157,7 +157,7 @@ export const GuidedRecoveryWizard: React.FC<GuidedRecoveryWizardProps> = ({
 
             {/* Main Bottleneck Task Card */}
             {highRiskTask && (
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div className="bg-slate-900 border border-line rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
                     <span
@@ -171,7 +171,7 @@ export const GuidedRecoveryWizard: React.FC<GuidedRecoveryWizardProps> = ({
                   <span className="text-xs text-rose-400 font-bold">Hạn nộp: Thứ Sáu (Friday)</span>
                 </div>
 
-                <div className="text-xs text-slate-300 space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
+                <div className="text-xs text-slate-300 space-y-1 bg-slate-950/60 p-3 rounded-lg border border-line">
                   <div className="font-bold text-slate-200">3 lý do cần ưu tiên xử lý:</div>
                   <ul className="list-disc list-inside space-y-1 text-slate-400">
                     <li>Khối lượng quá dài (150 phút continuous block) dễ gây mệt mỏi.</li>
@@ -193,7 +193,7 @@ export const GuidedRecoveryWizard: React.FC<GuidedRecoveryWizardProps> = ({
               </button>
 
               {showFullAnalysis && (
-                <div className="mt-3 p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs text-slate-400 space-y-2">
+                <div className="mt-3 p-4 bg-slate-950 rounded-xl border border-line text-xs text-slate-400 space-y-2">
                   <p>• Historical Duration Variance: +25% delay on cloud lab tasks.</p>
                   <p>• Subnetting Mastery: 38% (Prerequisite knowledge gap detected).</p>
                   <p>• Scheduled Window: Wednesday evening (High fatigue period after classes).</p>
@@ -235,7 +235,7 @@ export const GuidedRecoveryWizard: React.FC<GuidedRecoveryWizardProps> = ({
                   className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition-all ${
                     isSelected
                       ? 'bg-indigo-600 text-white border-indigo-400 shadow-lg'
-                      : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'
+                      : 'bg-slate-950 text-slate-300 border-line hover:border-line'
                   }`}
                 >
                   {opt.label}
@@ -252,7 +252,7 @@ export const GuidedRecoveryWizard: React.FC<GuidedRecoveryWizardProps> = ({
               value={reflectionText}
               onChange={(e) => setReflectionText(e.target.value)}
               placeholder="e.g. Tối qua mình định làm nhưng thấy mệt quá..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+              className="w-full bg-slate-950 border border-line rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
             />
           </div>
 
@@ -272,7 +272,7 @@ export const GuidedRecoveryWizard: React.FC<GuidedRecoveryWizardProps> = ({
             <button
               onClick={handleStep2Submit}
               disabled={isDiagnosing}
-              className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-indigo-300 font-bold text-xs flex items-center justify-center space-x-2 transition"
+              className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-line text-indigo-300 font-bold text-xs flex items-center justify-center space-x-2 transition"
             >
               {isDiagnosing ? (
                 <>
@@ -328,7 +328,7 @@ export const GuidedRecoveryWizard: React.FC<GuidedRecoveryWizardProps> = ({
               </ul>
             </div>
 
-            <div className="pt-2 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="pt-2 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3">
               <button
                 onClick={() => {
                   setSelectedStrategy('BALANCED');
@@ -350,7 +350,7 @@ export const GuidedRecoveryWizard: React.FC<GuidedRecoveryWizardProps> = ({
 
           {/* Optional 3-Way Strategy Comparison */}
           {showAllOptions && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-800">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-line">
               {simulations.map((sim) => (
                 <div
                   key={sim.strategy}
@@ -358,12 +358,12 @@ export const GuidedRecoveryWizard: React.FC<GuidedRecoveryWizardProps> = ({
                   className={`p-4 rounded-2xl border cursor-pointer transition-all space-y-3 ${
                     selectedStrategy === sim.strategy
                       ? 'bg-indigo-950/40 border-indigo-500 text-white'
-                      : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
+                      : 'bg-slate-950 border-line text-slate-400 hover:border-line'
                   }`}
                 >
-                  <div className="font-extrabold text-xs text-white">{sim.strategyName}</div>
-                  <p className="text-[11px] leading-relaxed">{sim.tradeoffSummary}</p>
-                  <div className="text-[10px] font-mono text-cyan-400">Buffer: +{sim.protectedBufferMinutes}m</div>
+                  <div className="font-extrabold text-xs text-white">{sim.title}</div>
+                  <p className="text-[11px] leading-relaxed">{sim.description}</p>
+                  <div className="text-[10px] font-mono text-cyan-400">Buffer: +{sim.metrics.protectedBufferMinutes}m</div>
                 </div>
               ))}
             </div>
@@ -409,7 +409,7 @@ export const GuidedRecoveryWizard: React.FC<GuidedRecoveryWizardProps> = ({
                   className={`p-4 rounded-2xl border transition-all space-y-2 ${
                     isChecked
                       ? 'bg-slate-950 border-indigo-500/60'
-                      : 'bg-slate-950/40 border-slate-800 opacity-60'
+                      : 'bg-slate-950/40 border-line opacity-60'
                   }`}
                 >
                   <div className="flex items-start justify-between">
@@ -425,7 +425,7 @@ export const GuidedRecoveryWizard: React.FC<GuidedRecoveryWizardProps> = ({
                       <div>
                         <div className="text-xs font-extrabold text-white">{change.description}</div>
                         <div className="text-[10px] text-slate-400 font-mono mt-0.5">
-                          {change.proposedTimeSlot}
+                          {change.newTime}
                         </div>
                       </div>
                     </button>
@@ -439,9 +439,9 @@ export const GuidedRecoveryWizard: React.FC<GuidedRecoveryWizardProps> = ({
                   </div>
 
                   {isExpanded && (
-                    <div className="p-3 bg-slate-900 rounded-xl text-xs text-slate-300 space-y-1 border border-slate-800">
+                    <div className="p-3 bg-slate-900 rounded-xl text-xs text-slate-300 space-y-1 border border-line">
                       <div className="font-bold text-indigo-300">Giải thích từ AI Coach:</div>
-                      <p>{change.reasoning}</p>
+                      <p>{change.explanationText}</p>
                     </div>
                   )}
                 </div>

@@ -95,7 +95,7 @@ export const LearningStateModuleView: React.FC<LearningStateModuleViewProps> = (
   return (
     <div className="space-y-6 animate-fade-in max-w-5xl mx-auto">
       {/* Top Banner: Progress & Knowledge Gaps Header */}
-      <div className="bg-gradient-to-r from-slate-900 via-purple-950/60 to-slate-900 border border-purple-900/40 rounded-3xl p-6 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-active border border-purple-900/40 rounded-3xl p-6 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center space-x-2">
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center gap-1.5">
@@ -111,7 +111,7 @@ export const LearningStateModuleView: React.FC<LearningStateModuleViewProps> = (
           </p>
         </div>
 
-        <div className="bg-slate-950 px-4 py-2.5 rounded-2xl border border-slate-800 flex items-center space-x-3">
+        <div className="bg-slate-950 px-4 py-2.5 rounded-2xl border border-line flex items-center space-x-3">
           <Award className="w-6 h-6 text-amber-400" />
           <div>
             <div className="text-xs text-slate-400 font-bold">Tổng điểm XP</div>
@@ -168,7 +168,7 @@ export const LearningStateModuleView: React.FC<LearningStateModuleViewProps> = (
               <button
                 onClick={() => handleAddPrerequisiteBridge('Subnetting & CIDR')}
                 disabled={isLoading}
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-indigo-600 hover:from-amber-400 hover:to-indigo-500 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center space-x-2 shadow-lg transition active:scale-95 disabled:opacity-50"
+                className="px-4 py-2.5 rounded-xl bg-active hover:from-amber-400 hover:to-indigo-500 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center space-x-2 shadow-lg transition active:scale-95 disabled:opacity-50"
               >
                 <Plus className="w-4 h-4" />
                 <span>{isLoading ? 'Đang thêm...' : 'Thêm buổi ôn tập 20m'}</span>
@@ -183,7 +183,7 @@ export const LearningStateModuleView: React.FC<LearningStateModuleViewProps> = (
       )}
 
       {/* Concept Mastery List */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4 shadow-xl">
+      <div className="bg-slate-900 border border-line rounded-3xl p-6 space-y-4 shadow-xl">
         <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-indigo-400" />
           <span>Chi tiết mức độ làm chủ khái niệm ({concepts.length})</span>
@@ -191,16 +191,16 @@ export const LearningStateModuleView: React.FC<LearningStateModuleViewProps> = (
 
         <div className="space-y-3">
           {concepts.map((c) => {
-            const pct = Math.round(c.masteryLevel * 100);
+            const pct = Math.round(c.masteryLevel);
             return (
               <div
-                key={c.conceptId}
-                className="p-4 bg-slate-950 border border-slate-800 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                key={c.id}
+                className="p-4 bg-slate-950 border border-line rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="space-y-1">
                   <div className="flex items-center space-x-2">
-                    <span className="text-xs font-bold text-white">{c.conceptName}</span>
-                    <span className="text-[10px] text-slate-500 font-mono">({c.courseCode})</span>
+                    <span className="text-xs font-bold text-white">{c.name}</span>
+                    <span className="text-[10px] text-slate-500 font-mono">({c.category})</span>
                   </div>
                   <div className="w-48 bg-slate-800 h-2 rounded-full overflow-hidden">
                     <div

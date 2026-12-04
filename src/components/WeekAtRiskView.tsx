@@ -36,7 +36,7 @@ export const WeekAtRiskView: React.FC<WeekAtRiskViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Section Header */}
-      <div className="bg-gradient-to-r from-slate-900 via-rose-950/40 to-slate-900 border border-rose-900/40 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+      <div className="bg-active border border-rose-900/40 rounded-2xl p-6 shadow-xl relative overflow-hidden">
         <div className="absolute -right-10 -bottom-10 w-60 h-60 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="space-y-2">
@@ -59,14 +59,14 @@ export const WeekAtRiskView: React.FC<WeekAtRiskViewProps> = ({
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={() => onTriggerDiagnosis(highRiskTask.title)}
-              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center space-x-2 transition-all shadow-md"
+              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-line text-slate-200 text-xs font-bold flex items-center space-x-2 transition-all shadow-md"
             >
               <Brain className="w-4 h-4 text-purple-400" />
               <span>Diagnose Friction</span>
             </button>
             <button
               onClick={onLaunchRecovery}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-extrabold flex items-center space-x-2 shadow-lg shadow-indigo-600/30 transition-all hover:scale-[1.02]"
+              className="px-5 py-2.5 rounded-xl bg-active hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-extrabold flex items-center space-x-2 shadow-lg transition-all hover:scale-[1.02]"
             >
               <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
               <span>Launch 3-Policy Recovery</span>
@@ -79,7 +79,7 @@ export const WeekAtRiskView: React.FC<WeekAtRiskViewProps> = ({
       {/* Primary High-Risk Bottleneck Card */}
       {highRiskTask && (
         <div className="bg-slate-900 border-2 border-rose-500/40 rounded-2xl p-6 shadow-2xl relative">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+          <div className="flex items-center justify-between border-b border-line pb-4 mb-6">
             <div className="flex items-center space-x-3">
               <div className="p-3 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30">
                 <AlertTriangle className="w-6 h-6 animate-bounce" />
@@ -119,7 +119,7 @@ export const WeekAtRiskView: React.FC<WeekAtRiskViewProps> = ({
               {highRiskTask.riskFactors.map((rf, idx) => (
                 <div
                   key={idx}
-                  className="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4 flex items-start space-x-3"
+                  className="bg-slate-800/80 border border-line rounded-xl p-4 flex items-start space-x-3"
                 >
                   <div className="p-2 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20 mt-0.5">
                     {idx === 0 && <Clock className="w-4 h-4" />}
@@ -169,7 +169,7 @@ export const WeekAtRiskView: React.FC<WeekAtRiskViewProps> = ({
       )}
 
       {/* Secondary Workload Risk List */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+      <div className="bg-slate-900 border border-line rounded-2xl p-6">
         <h3 className="text-sm font-bold text-white mb-4 flex items-center space-x-2">
           <span>Other Weekly Tasks & Risk Indicators</span>
           <span className="text-xs font-normal text-slate-400">({otherTasks.length} tasks)</span>
@@ -181,7 +181,7 @@ export const WeekAtRiskView: React.FC<WeekAtRiskViewProps> = ({
             return (
               <div
                 key={task.id}
-                className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 flex flex-col justify-between hover:border-slate-600 transition-all"
+                className="bg-slate-800/60 border border-line rounded-xl p-4 flex flex-col justify-between hover:border-slate-600 transition-all"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -208,7 +208,7 @@ export const WeekAtRiskView: React.FC<WeekAtRiskViewProps> = ({
                   <p className="text-xs text-slate-400 line-clamp-2 mt-1">{task.description}</p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between text-xs text-slate-300">
+                <div className="mt-4 pt-3 border-t border-line flex items-center justify-between text-xs text-slate-300">
                   <span className="flex items-center space-x-1">
                     <Clock className="w-3.5 h-3.5 text-slate-400" />
                     <span>{task.estimatedMinutes}m</span>

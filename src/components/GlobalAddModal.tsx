@@ -1,3 +1,4 @@
+import { toLocalIso } from '../utils/dateTime';
 import React, { useState } from 'react';
 import { X, Plus, FileText, Clock, BookOpen, Check, ArrowRight, Info } from 'lucide-react';
 import { Course, Task } from '../types';
@@ -24,7 +25,7 @@ export const GlobalAddModal: React.FC<GlobalAddModalProps> = ({
   const [taskTitle, setTaskTitle] = useState('');
   const [selectedCourseId, setSelectedCourseId] = useState(courses[0]?.id || '');
   const [estimatedMinutes, setEstimatedMinutes] = useState('60');
-  const [deadlineDate, setDeadlineDate] = useState(() => new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10));
+  const [deadlineDate, setDeadlineDate] = useState(() => toLocalIso(new Date(Date.now() + 4 * 86400000)).slice(0, 10));
   const [priority, setPriority] = useState<'HIGH' | 'MEDIUM' | 'LOW'>('HIGH');
   const [isSuccess, setIsSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -44,7 +45,7 @@ export const GlobalAddModal: React.FC<GlobalAddModalProps> = ({
         title: taskTitle,
         courseId: selectedCourseId,
         estimatedMinutes: parseInt(estimatedMinutes) || 60,
-        deadline: new Date(deadlineDate).toISOString(),
+        deadline: new Date(`${deadlineDate}T23:59:00`).toISOString(),
         priority,
         status: 'PENDING',
         riskScore: 0.35,
@@ -61,10 +62,10 @@ export const GlobalAddModal: React.FC<GlobalAddModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-fade-in">
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="quick-add-title" className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 p-4 animate-fade-in">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="quick-add-title" className="bg-slate-900 border border-line rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="p-6 border-b border-slate-800 flex items-center justify-between bg-slate-950/50">
+        <div className="p-6 border-b border-line flex items-center justify-between bg-slate-950/50">
           <div className="flex items-center space-x-2">
             <div className="w-8 h-8 rounded-xl bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center">
               <Plus className="w-5 h-5" />
@@ -81,7 +82,7 @@ export const GlobalAddModal: React.FC<GlobalAddModalProps> = ({
         </div>
 
         {/* Tab Selector */}
-        <div role="tablist" aria-label="Content type to add" className="flex border-b border-slate-800 bg-slate-950/30 p-2 gap-2">
+        <div role="tablist" aria-label="Content type to add" className="flex border-b border-line bg-slate-950/30 p-2 gap-2">
           <button
             onClick={() => setActiveTab('task')}
             role="tab"
@@ -144,7 +145,7 @@ export const GlobalAddModal: React.FC<GlobalAddModalProps> = ({
                   value={taskTitle}
                   onChange={(e) => setTaskTitle(e.target.value)}
                   data-autofocus
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-950 border border-line rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -154,7 +155,7 @@ export const GlobalAddModal: React.FC<GlobalAddModalProps> = ({
                   <select
                     value={selectedCourseId}
                     onChange={(e) => setSelectedCourseId(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-950 border border-line rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
                   >
                     {courses.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -172,7 +173,7 @@ export const GlobalAddModal: React.FC<GlobalAddModalProps> = ({
                     step="15"
                     value={estimatedMinutes}
                     onChange={(e) => setEstimatedMinutes(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-950 border border-line rounded-xl px-4 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
                   />
                 </div>
               </div>
@@ -184,7 +185,7 @@ export const GlobalAddModal: React.FC<GlobalAddModalProps> = ({
                     type="date"
                     value={deadlineDate}
                     onChange={(e) => setDeadlineDate(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-950 border border-line rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
                   />
                 </div>
 
@@ -193,7 +194,7 @@ export const GlobalAddModal: React.FC<GlobalAddModalProps> = ({
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as any)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-slate-950 border border-line rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
                   >
                     <option value="HIGH">High</option>
                     <option value="MEDIUM">Medium</option>
@@ -214,7 +215,7 @@ export const GlobalAddModal: React.FC<GlobalAddModalProps> = ({
           ) : activeTab === 'material' ? (
             <section className="space-y-4 text-center">
               <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/10 p-6"><BookOpen className="mx-auto h-9 w-9 text-cyan-300" /><h3 className="mt-3 font-black text-white">Material upload is not available yet</h3><p className="mt-2 text-sm leading-6 text-slate-300">This prototype is not connected to file storage, so RePlan will not simulate an upload or silently save a filename.</p></div>
-              <button onClick={onClose} className="focus-ring w-full rounded-xl border border-slate-700 py-3 text-sm font-bold text-slate-200 hover:bg-slate-800">Got it</button>
+              <button onClick={onClose} className="focus-ring w-full rounded-xl border border-line py-3 text-sm font-bold text-slate-200 hover:bg-slate-800">Got it</button>
             </section>
           ) : (
             <section className="space-y-4"><div className="rounded-2xl border border-indigo-400/20 bg-indigo-500/10 p-5"><Info className="h-6 w-6 text-indigo-300" /><h3 className="mt-3 font-black text-white">Set busy time in Schedule</h3><p className="mt-2 text-sm leading-6 text-slate-300">Set rest days, a preferred study time, and recurring busy windows. RePlan will optimize generated sessions around them.</p></div><button onClick={() => { onClose(); onOpenSchedule(); }} className="focus-ring flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 py-3 text-sm font-black text-white hover:bg-indigo-400">Open schedule settings <ArrowRight className="h-4 w-4" /></button></section>

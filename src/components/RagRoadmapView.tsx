@@ -173,7 +173,7 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner & Search Agent */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950/60 to-slate-900 border border-indigo-900/40 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+      <div className="bg-active border border-indigo-900/40 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           <div className="space-y-2 max-w-2xl">
             <div className="flex items-center space-x-2">
@@ -194,7 +194,7 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <button
               onClick={() => setShowDocsDrawer(!showDocsDrawer)}
-              className="px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-slate-200 flex items-center justify-center space-x-2 transition-all shadow-md"
+              className="px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-line text-xs font-bold text-slate-200 flex items-center justify-center space-x-2 transition-all shadow-md"
             >
               <FileText className="w-4 h-4 text-indigo-400" />
               <span>Inspect RAG Context Docs ({pathway?.retrievedDocuments.length || 0})</span>
@@ -225,7 +225,7 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
               className={`p-3.5 rounded-xl border text-left transition-all flex items-start space-x-3 ${
                 targetAchievement.includes(preset.code)
                   ? 'bg-indigo-900/40 border-indigo-500 text-white shadow-lg ring-1 ring-indigo-500/40'
-                  : 'bg-slate-900/60 border-slate-800/80 text-slate-300 hover:bg-slate-850 hover:border-slate-700'
+                  : 'bg-slate-900/60 border-line text-slate-300 hover:bg-slate-850 hover:border-line'
               }`}
             >
               <span className="text-xl">{preset.icon}</span>
@@ -246,13 +246,13 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
               value={userQuery}
               onChange={(e) => setUserQuery(e.target.value)}
               placeholder="Ask agent: e.g. I want to learn AWS and get achievement Cert SAA C03..."
-              className="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full bg-slate-900/90 border border-line rounded-xl pl-10 pr-4 py-2.5 text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <button
             type="submit"
             disabled={isLoading}
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center space-x-2 shadow-md shadow-indigo-600/20 disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center space-x-2 shadow-md disabled:opacity-50"
           >
             <Sparkles className="w-4 h-4 text-amber-300" />
             <span>{isLoading ? 'Retrieving & Generating...' : 'Generate Roadmap'}</span>
@@ -263,7 +263,7 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
       {/* RAG Retrieved Context Docs Inspector Drawer */}
       {showDocsDrawer && pathway && (
         <div className="bg-slate-900 border border-indigo-900/50 rounded-2xl p-6 space-y-4 shadow-xl">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="flex items-center justify-between border-b border-line pb-3">
             <div className="flex items-center space-x-2 text-indigo-400 font-bold text-sm">
               <Database className="w-4 h-4" />
               <span>RAG Knowledge Retrieval Pipeline Context</span>
@@ -277,7 +277,7 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
             {pathway.retrievedDocuments.map((doc, i) => (
               <div
                 key={i}
-                className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3.5 space-y-2"
+                className="bg-slate-800/60 border border-line rounded-xl p-3.5 space-y-2"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
@@ -297,7 +297,7 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
 
       {/* Loading Indicator */}
       {isLoading && (
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center space-y-4 shadow-xl">
+        <div className="bg-slate-900 border border-line rounded-2xl p-12 text-center space-y-4 shadow-xl">
           <div className="w-12 h-12 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mx-auto" />
           <div className="space-y-1">
             <h3 className="text-base font-bold text-white">Retrieving Course Knowledge & Blueprints...</h3>
@@ -312,8 +312,8 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
       {!isLoading && pathway && (
         <div className="space-y-6">
           {/* Overview Card */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div className="bg-slate-900 border border-line rounded-2xl p-6 shadow-xl space-y-5">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-4">
               <div className="space-y-1">
                 <div className="flex items-center space-x-2">
                   <span className="px-2 py-0.5 rounded text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30">
@@ -330,13 +330,13 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
 
               {/* Metrics Pills */}
               <div className="flex items-center gap-3 flex-wrap">
-                <div className="bg-slate-800/80 border border-slate-700/80 px-3.5 py-2 rounded-xl text-center">
+                <div className="bg-slate-800/80 border border-line px-3.5 py-2 rounded-xl text-center">
                   <span className="text-[10px] text-slate-400 uppercase font-bold block">
                     Total Hours
                   </span>
                   <span className="text-base font-black text-white">{pathway.totalEstimatedHours}h</span>
                 </div>
-                <div className="bg-slate-800/80 border border-slate-700/80 px-3.5 py-2 rounded-xl text-center">
+                <div className="bg-slate-800/80 border border-line px-3.5 py-2 rounded-xl text-center">
                   <span className="text-[10px] text-slate-400 uppercase font-bold block">
                     Weekly Pace
                   </span>
@@ -344,7 +344,7 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
                     {pathway.recommendedWeeklyPaceHours}h/wk
                   </span>
                 </div>
-                <div className="bg-slate-800/80 border border-slate-700/80 px-3.5 py-2 rounded-xl text-center">
+                <div className="bg-slate-800/80 border border-line px-3.5 py-2 rounded-xl text-center">
                   <span className="text-[10px] text-slate-400 uppercase font-bold block">
                     Est. Duration
                   </span>
@@ -368,7 +368,7 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
                 {pathway.examDomains.map((domain, i) => (
                   <div
                     key={i}
-                    className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3.5 space-y-1.5"
+                    className="bg-slate-800/60 border border-line rounded-xl p-3.5 space-y-1.5"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-white line-clamp-1">
@@ -380,7 +380,7 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
                     </div>
                     <div className="w-full bg-slate-700 h-1.5 rounded-full overflow-hidden">
                       <div
-                        className="bg-gradient-to-r from-indigo-500 to-amber-400 h-full rounded-full"
+                        className="bg-active h-full rounded-full"
                         style={{ width: `${domain.weightPercent * 2.5}%` }}
                       />
                     </div>
@@ -413,19 +413,19 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
           )}
 
           {/* View Switcher Tabs: Brain Neural Graph vs Structured Roadmap List */}
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="flex items-center justify-between border-b border-line pb-3">
             <div className="flex items-center space-x-2">
               <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                 Curriculum Visualization Mode
               </span>
             </div>
 
-            <div className="flex items-center space-x-2 bg-slate-900 border border-slate-800 p-1 rounded-xl">
+            <div className="flex items-center space-x-2 bg-slate-900 border border-line p-1 rounded-xl">
               <button
                 onClick={() => setViewMode('graph')}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-2 transition-all ${
                   viewMode === 'graph'
-                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md ring-1 ring-indigo-400/40'
+                    ? 'bg-active text-white shadow-md ring-1 ring-indigo-400/40'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -457,8 +457,8 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
           )}
 
           {/* Sequential Milestones & Tasks Section */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div className="bg-slate-900 border border-line rounded-2xl p-6 shadow-xl space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
               <div>
                 <div className="flex items-center space-x-2">
                   <Layers className="w-5 h-5 text-indigo-400" />
@@ -472,7 +472,7 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
               <button
                 onClick={handleImportTasks}
                 disabled={isImporting}
-                className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center space-x-2 shadow-lg shadow-indigo-600/30"
+                className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center space-x-2 shadow-lg "
               >
                 <PlusCircle className="w-4 h-4 text-emerald-300" />
                 <span>{isImporting ? 'Importing Tasks...' : 'Import Selected Tasks to RePlan AI'}</span>
@@ -484,9 +484,9 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
               {pathway.milestones.map((milestone) => (
                 <div
                   key={milestone.phase}
-                  className="bg-slate-800/40 border border-slate-700/60 rounded-xl p-5 space-y-4"
+                  className="bg-slate-800/40 border border-line rounded-xl p-5 space-y-4"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/60 pb-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
                     <div className="flex items-center space-x-3">
                       <span className="w-7 h-7 rounded-lg bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center">
                         P{milestone.phase}
@@ -507,7 +507,7 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
                     {milestone.keyTopics.map((topic, ti) => (
                       <span
                         key={ti}
-                        className="text-[10px] font-semibold px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700"
+                        className="text-[10px] font-semibold px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-line"
                       >
                         {topic}
                       </span>
@@ -530,14 +530,14 @@ export const RagRoadmapView: React.FC<RagRoadmapViewProps> = ({
                             className={`cursor-pointer rounded-xl p-3.5 border transition-all flex items-start space-x-3 ${
                               isChecked
                                 ? 'bg-slate-800/90 border-indigo-500/70 ring-1 ring-indigo-500/30'
-                                : 'bg-slate-800/30 border-slate-700/40 opacity-60'
+                                : 'bg-slate-800/30 border-line opacity-60'
                             }`}
                           >
                             <input
                               type="checkbox"
                               checked={isChecked}
                               onChange={() => {}}
-                              className="mt-1 w-4 h-4 text-indigo-600 rounded bg-slate-900 border-slate-700"
+                              className="mt-1 w-4 h-4 text-indigo-600 rounded bg-slate-900 border-line"
                             />
 
                             <div className="space-y-1 flex-1">

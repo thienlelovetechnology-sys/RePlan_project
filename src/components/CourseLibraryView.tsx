@@ -9,6 +9,7 @@ import { CourseCreateWizardModal } from './CourseCreateWizardModal';
 import { MiniCourseGraphCover } from './MiniCourseGraphCover';
 import { buildNeuronMapModel } from './neuron/neuronMapModel';
 import { WeeklyCalendarStrip } from './schedule/WeeklyCalendarStrip';
+import { formatDay, formatTime, parseScheduleDate } from '../utils/dateTime';
 
 interface CourseLibraryViewProps {
   courses: CourseItem[];
@@ -61,12 +62,12 @@ export const CourseLibraryView: React.FC<CourseLibraryViewProps> = ({
 
     return course.currentNodeId && !course.currentNodeId.startsWith('node-')
       ? course.currentNodeId
-      : 'Phase 1: Core foundations';
+      : 'No lesson selected';
   };
 
   return (
     <div className="course-workspace">
-      <div className="flex items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+      <div className="page-heading">
         <div className="flex items-center gap-3">
           
           <h1 className="text-2xl font-extrabold text-white sm:text-3xl">Courses</h1>
@@ -83,17 +84,19 @@ export const CourseLibraryView: React.FC<CourseLibraryViewProps> = ({
         </button>
       </div>
 
-      {!isLoading && courses.length > 0 && <div className="space-y-3">
-        <div className="flex items-center gap-3 px-1 text-xs text-slate-400"><span className="font-black text-emerald-300">{collection.collected}/{collection.total} neurons mastered</span><span>·</span><span>{collection.percent}% complete</span><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800"><div className="h-full rounded-full bg-cyan-400" style={{ width: `${collection.percent}%` }} /></div></div>
-      </div>}
+      {!isLoading && courses.length > 0 && (
+        <section className="replan-panel course-progress-summary" aria-label="Course progress">
+          <div><strong>{collection.collected}/{collection.total} neurons mastered</strong><p className="text-sm text-secondary">Across all courses</p></div>
+          <div><strong>{collection.percent}%</strong><progress className="replan-progress" max={100} value={collection.percent} aria-label="Overall course completion" /></div>
+        </section>
+      )}
 
-      
       {isLoading ? (
         <div className="space-y-2" aria-label="Loading courses">
           {[1, 2, 3].map((item) => <div key={item} className="h-16 animate-pulse rounded bg-slate-900" />)}
         </div>
       ) : courses.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-700 bg-slate-900/50 p-10 text-center">
+        <div className="rounded-3xl border border-dashed border-line bg-slate-900/50 p-10 text-center">
           <BookOpen className="mx-auto h-10 w-10 text-indigo-300" />
           <h2 className="mt-4 text-xl font-black text-white">No courses yet</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">Create your first course and RePlan will break the goal into manageable learning steps.</p>
@@ -105,18 +108,24 @@ export const CourseLibraryView: React.FC<CourseLibraryViewProps> = ({
           const progressPct = mapModel.totalCollectible > 0 ? Math.round((mapModel.collectedCount / mapModel.totalCollectible) * 100) : 0;
           const isCompleted = mapModel.totalCollectible > 0 && mapModel.collectedCount === mapModel.totalCollectible;
           const currentFocusText = getCurrentFocusLabel(c);
+          const nextDate = c.nextScheduleTime ? parseScheduleDate(c.nextScheduleTime) : null;
+          const nextSession = scheduleItems
+            .filter(item => item.courseId === c.id && (item.status === 'PLANNED' || item.status === 'RESCHEDULED'))
+            .map(item => ({ item, date: parseScheduleDate(item.plannedStart) }))
+            .filter(({ date }) => date && date.getTime() >= Date.now())
+            .sort((left, right) => left.date!.getTime() - right.date!.getTime())[0];
 
           return (
             <li key={c.id}>
-              <button onClick={() => onOpenCourse(c)} className="course-row focus-ring">
+              <button onClick={() => onOpenCourse(c)} className="course-row focus-ring" style={{ borderInlineStartColor: c.color || 'var(--rp-primary)' }}>
                 <div className="course-row-main">
                   <h2>{c.title}</h2>
                   {c.desiredOutcome && <p>{c.desiredOutcome}</p>}
-                  <p><span className="text-slate-200">Current focus</span> ? {currentFocusText}</p>
+                  <p><strong className="text-slate-200">Current focus</strong> · {currentFocusText}</p>
                 </div>
                 <div className="course-row-progress">
                   <div className="flex flex-wrap justify-between gap-2">
-                    <span>{isCompleted ? 'Completed' : 'In progress'}</span>
+                    <span className="replan-badge" data-tone={isCompleted ? 'success' : undefined}>{isCompleted ? 'Completed' : c.status === 'NOT_STARTED' ? 'Not started' : 'In progress'}</span>
                     <strong className="text-slate-100">{progressPct}%</strong>
                   </div>
                   <progress max={100} value={progressPct} aria-label={`Learning progress for ${c.title}`} />

@@ -279,7 +279,7 @@ export const NeuralMindmapGraph: React.FC<NeuralMindmapGraphProps> = ({
       .data(activeLinks)
       .enter()
       .append('line')
-      .attr('stroke', '#334155')
+      .attr('stroke', 'var(--rp-control)')
       .attr('stroke-width', (d: any) => {
         const sType = typeof d.source === 'object' ? (d.source as NeuralNode).type : 'task';
         return sType === 'core' ? 2.5 : 1.5;
@@ -352,7 +352,7 @@ export const NeuralMindmapGraph: React.FC<NeuralMindmapGraphProps> = ({
       .append('circle')
       .attr('r', (d) => d.val)
       .attr('fill', (d) => d.color)
-      .attr('stroke', '#0F172A')
+      .attr('stroke', 'var(--rp-surface)')
       .attr('stroke-width', 2)
       .attr('filter', 'url(#neural-glow)');
 
@@ -370,12 +370,12 @@ export const NeuralMindmapGraph: React.FC<NeuralMindmapGraphProps> = ({
       .attr('x', 0)
       .attr('y', (d) => d.val + 14)
       .attr('text-anchor', 'middle')
-      .attr('fill', '#E2E8F0')
+      .attr('fill', 'var(--rp-text)')
       .attr('font-size', (d) => (d.type === 'core' ? '12px' : d.type === 'domain' ? '11px' : '9px'))
       .attr('font-weight', (d) => (d.type === 'core' || d.type === 'domain' ? 'bold' : 'normal'))
-      .attr('font-family', 'sans-serif')
+      .attr('font-family', 'var(--rp-font)')
       .attr('pointer-events', 'none')
-      .style('text-shadow', '0 2px 4px rgba(0,0,0,0.8)');
+      ;
 
     // Click background to deselect
     svg.on('click', () => {
@@ -437,7 +437,7 @@ export const NeuralMindmapGraph: React.FC<NeuralMindmapGraphProps> = ({
   return (
     <div className="bg-slate-900 border border-indigo-900/40 rounded-2xl p-6 shadow-2xl space-y-4 relative overflow-hidden">
       {/* Mindmap Header & Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4 relative z-10">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-line pb-4 relative z-10">
         <div className="space-y-1">
           <div className="flex items-center space-x-2">
             <span className="px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 font-bold text-xs border border-purple-500/30 flex items-center space-x-1.5">
@@ -454,7 +454,7 @@ export const NeuralMindmapGraph: React.FC<NeuralMindmapGraphProps> = ({
         {/* Filter Controls & Action Buttons */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Node Filter Selector */}
-          <div className="flex items-center space-x-1 bg-slate-800/80 border border-slate-700/80 p-1 rounded-xl">
+          <div className="flex items-center space-x-1 bg-slate-800/80 border border-line p-1 rounded-xl">
             {(['ALL', 'DOMAINS', 'TASKS', 'LABS'] as const).map((type) => (
               <button
                 key={type}
@@ -476,7 +476,7 @@ export const NeuralMindmapGraph: React.FC<NeuralMindmapGraphProps> = ({
             className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center space-x-1.5 transition-all ${
               pulsesActive
                 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 ring-1 ring-amber-500/30'
-                : 'bg-slate-800 text-slate-400 border-slate-700'
+                : 'bg-slate-800 text-slate-400 border-line'
             }`}
           >
             <Zap className={`w-3.5 h-3.5 ${pulsesActive ? 'text-amber-400 animate-pulse' : ''}`} />
@@ -484,7 +484,7 @@ export const NeuralMindmapGraph: React.FC<NeuralMindmapGraphProps> = ({
           </button>
 
           {/* Zoom Buttons */}
-          <div className="flex items-center space-x-1 bg-slate-800/80 border border-slate-700/80 p-1 rounded-xl">
+          <div className="flex items-center space-x-1 bg-slate-800/80 border border-line p-1 rounded-xl">
             <button
               onClick={handleZoomIn}
               className="p-1 text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg"
@@ -513,33 +513,33 @@ export const NeuralMindmapGraph: React.FC<NeuralMindmapGraphProps> = ({
       {/* Interactive Neural Canvas */}
       <div
         ref={containerRef}
-        className="relative bg-slate-950/90 border border-slate-800/90 rounded-2xl overflow-hidden min-h-[550px] shadow-inner flex items-center justify-center cursor-grab active:cursor-grabbing"
+        className="relative bg-slate-950/90 border border-line rounded-2xl overflow-hidden min-h-[550px] shadow-inner flex items-center justify-center cursor-grab active:cursor-grabbing"
       >
         {/* Subtle Background Radial Grid */}
-        <div className="absolute inset-0 bg-[radial-gradient(#1e1b4b_1px,transparent_1px)] [background-size:24px_24px] opacity-40 pointer-events-none" />
+        <div className="absolute inset-0 bg-subtle [background-size:24px_24px] opacity-40 pointer-events-none" />
 
         <svg ref={svgRef} className="w-full h-[550px] relative z-10" />
 
         {/* Legend Overlay */}
-        <div className="absolute bottom-4 left-4 bg-slate-900/90 backdrop-blur-md border border-slate-800 p-3 rounded-xl space-y-2 z-20 text-[11px]">
-          <span className="font-bold text-slate-300 block border-b border-slate-800 pb-1">
+        <div className="absolute bottom-4 left-4 bg-slate-900/90 backdrop-blur-md border border-line p-3 rounded-xl space-y-2 z-20 text-[11px]">
+          <span className="font-bold text-slate-300 block border-b border-line pb-1">
             Neuron Legend
           </span>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
             <div className="flex items-center space-x-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-sm shadow-indigo-500" />
+              <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-sm " />
               <span className="text-slate-300">Certification Core</span>
             </div>
             <div className="flex items-center space-x-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-sm shadow-amber-500" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-sm " />
               <span className="text-slate-300">Exam Domains</span>
             </div>
             <div className="flex items-center space-x-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-purple-500 shadow-sm shadow-purple-500" />
+              <span className="w-2.5 h-2.5 rounded-full bg-purple-500 shadow-sm " />
               <span className="text-slate-300">Study Phases</span>
             </div>
             <div className="flex items-center space-x-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500" />
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm " />
               <span className="text-slate-300">Actionable Tasks</span>
             </div>
           </div>
@@ -548,7 +548,7 @@ export const NeuralMindmapGraph: React.FC<NeuralMindmapGraphProps> = ({
         {/* Selected Neuron Detail Card Overlay */}
         {selectedNode && (
           <div className="absolute top-4 right-4 max-w-sm w-full bg-slate-900/95 backdrop-blur-md border border-indigo-500/50 rounded-2xl p-4 shadow-2xl space-y-3 z-30 animate-fade-in">
-            <div className="flex items-start justify-between border-b border-slate-800 pb-2">
+            <div className="flex items-start justify-between border-b border-line pb-2">
               <div className="flex items-center space-x-2">
                 <span
                   className="w-3 h-3 rounded-full flex-shrink-0"
@@ -575,7 +575,7 @@ export const NeuralMindmapGraph: React.FC<NeuralMindmapGraphProps> = ({
             )}
 
             {/* Metadata Badges */}
-            <div className="flex flex-wrap gap-2 pt-1 border-t border-slate-800/80">
+            <div className="flex flex-wrap gap-2 pt-1 border-t border-line">
               {selectedNode.details?.weightPercent !== undefined && (
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
                   Exam Weight: {selectedNode.details.weightPercent}%

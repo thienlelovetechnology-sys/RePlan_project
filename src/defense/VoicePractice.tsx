@@ -39,15 +39,15 @@ export function VoicePractice({onText, disabled=false}: {onText:(text:string)=>v
       r.onstart=()=>{if(active.current)setDictating(true);};r.onend=()=>{if(active.current)setDictating(false);};r.onerror=(e:any)=>{if(active.current){setError('Không nhận diện được giọng nói ('+e.error+'). Bạn có thể nhập văn bản.');setDictating(false);}};setDictating(true);r.start();
     }catch{setError('Không khởi động được nhận diện giọng nói.');setDictating(false);}
   }
-  return <div className="space-y-3 border-y border-slate-700 py-4">
-    <div className="flex flex-wrap gap-2">
-      <button type="button" disabled={disabled||pending||dictating} onClick={()=>recording?rec.current?.stop():void startRecording()} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-sm font-bold disabled:opacity-40">{recording?<Square size={16}/>:<Mic size={16}/>} {recording?'Dừng ghi âm':pending?'Đang mở mic…':'Ghi âm nghe lại'}</button>
-      <button type="button" disabled={disabled||recording||pending} onClick={()=>dictating?recognition.current?.stop():dictate()} className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-xl border border-cyan-400/30 px-3 py-2 text-sm font-bold text-cyan-200 disabled:opacity-40"><AudioLines size={16}/> {dictating?'Dừng nhận diện':'Nói → văn bản'}</button>
+  return <div className="dl-voice">
+    <div className="dl-actions">
+      <button type="button" disabled={disabled||pending||dictating} onClick={()=>recording?rec.current?.stop():void startRecording()} className="dl-button">{recording?<Square size={16} aria-hidden="true"/>:<Mic size={16} aria-hidden="true"/>} {recording?'Dừng ghi âm':pending?'Đang mở mic…':'Ghi âm nghe lại'}</button>
+      <button type="button" disabled={disabled||recording||pending} onClick={()=>dictating?recognition.current?.stop():dictate()} className="dl-button"><AudioLines size={16} aria-hidden="true"/> {dictating?'Dừng nhận diện':'Nói → văn bản'}</button>
     </div>
-    {recording&&<p role="status" className="text-sm text-rose-300">● Đang ghi âm — hãy dừng trước khi chuyển phần.</p>}
-    {dictating&&<p role="status" className="text-sm text-cyan-200">Đang nhận diện tiếng Việt — văn bản sẽ được thêm vào ô luyện nói.</p>}
-    {audio&&<audio controls src={audio} className="w-full"/>}
-    {error&&<p role="alert" className="text-sm text-amber-200">{error}</p>}
-    <p className="text-xs leading-relaxed text-slate-400">Ghi âm chỉ lưu tạm trong trình duyệt, không gửi AI. Nói → văn bản sử dụng dịch vụ nhận diện của trình duyệt (có thể gửi âm thanh cho nhà cung cấp trình duyệt). Có thể nhập hoặc sửa văn bản thủ công; AI chỉ đánh giá phần văn bản.</p>
+    {recording&&<p role="status" className="dl-muted">● Đang ghi âm — hãy dừng trước khi chuyển phần.</p>}
+    {dictating&&<p role="status" className="dl-muted">Đang nhận diện tiếng Việt — văn bản sẽ được thêm vào ô luyện nói.</p>}
+    {audio&&<audio controls src={audio} aria-label="Nghe lại bản ghi"/>}
+    {error&&<p role="alert" className="dl-alert">{error}</p>}
+    <p className="dl-muted">Ghi âm chỉ lưu tạm trong trình duyệt, không gửi AI. Nói → văn bản sử dụng dịch vụ nhận diện của trình duyệt (có thể gửi âm thanh cho nhà cung cấp trình duyệt). Có thể nhập hoặc sửa văn bản thủ công; AI chỉ đánh giá phần văn bản.</p>
   </div>;
 }

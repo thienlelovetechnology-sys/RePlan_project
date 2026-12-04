@@ -27,11 +27,11 @@ export interface NeuronMapModel {
 }
 
 export const neuronStatusMeta: Record<NodeStatus, { color: string; soft: string; label: string }> = {
-  COMPLETED: { color: '#34d399', soft: '#064e3b', label: 'Mastered' },
-  IN_PROGRESS: { color: '#38bdf8', soft: '#0c4a6e', label: 'In progress' },
-  AVAILABLE: { color: '#fbbf24', soft: '#78350f', label: 'Available' },
-  FAILED: { color: '#fb7185', soft: '#881337', label: 'Needs review' },
-  LOCKED: { color: '#64748b', soft: '#1e293b', label: 'Locked' },
+  COMPLETED: { color: 'var(--rp-success)', soft: 'var(--rp-success-bg)', label: 'Mastered' },
+  IN_PROGRESS: { color: 'var(--rp-primary)', soft: 'var(--rp-active)', label: 'In progress' },
+  AVAILABLE: { color: 'var(--rp-warning)', soft: 'var(--rp-warning-bg)', label: 'Available' },
+  FAILED: { color: 'var(--rp-danger)', soft: 'var(--rp-danger-bg)', label: 'Needs review' },
+  LOCKED: { color: 'var(--rp-control)', soft: 'var(--rp-subtle)', label: 'Locked' },
 };
 
 const cleanTitle = (title: string) =>

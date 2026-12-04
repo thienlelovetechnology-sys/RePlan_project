@@ -24,17 +24,17 @@ export const CapacityBanner: React.FC<CapacityBannerProps> = ({ student, snapsho
   const isBufferLow = snapshot.recoveryBufferMinutes < 30;
 
   return (
-    <div className="bg-slate-900 border-b border-slate-800 text-slate-200 py-3.5 px-4 sm:px-6 lg:px-8">
+    <div className="bg-slate-900 border-b border-line text-slate-200 py-3.5 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
         {/* Student Profile Info */}
-        <div className="flex items-center space-x-3 border-b md:border-b-0 md:border-r border-slate-800 pb-3 md:pb-0 pr-4">
-          <div className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-indigo-400 font-bold text-sm">
+        <div className="flex items-center space-x-3 border-b md:border-b-0 md:border-r border-line pb-3 md:pb-0 pr-4">
+          <div className="w-9 h-9 rounded-full bg-slate-800 border border-line flex items-center justify-center text-indigo-400 font-bold text-sm">
             <User className="w-5 h-5 text-indigo-400" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
               <span className="font-bold text-white text-sm">{student.name}</span>
-              <span className="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-700">
+              <span className="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-line">
                 CS Senior
               </span>
             </div>
@@ -43,7 +43,7 @@ export const CapacityBanner: React.FC<CapacityBannerProps> = ({ student, snapsho
         </div>
 
         {/* Workload vs Feasible Capacity */}
-        <div className="flex items-center space-x-3 border-b md:border-b-0 md:border-r border-slate-800 pb-3 md:pb-0 pr-4">
+        <div className="flex items-center space-x-3 border-b md:border-b-0 md:border-r border-line pb-3 md:pb-0 pr-4">
           <div className="p-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
             <Clock className="w-5 h-5" />
           </div>
@@ -66,7 +66,7 @@ export const CapacityBanner: React.FC<CapacityBannerProps> = ({ student, snapsho
         </div>
 
         {/* Protected Recovery Windows */}
-        <div className="flex items-center space-x-3 border-b md:border-b-0 md:border-r border-slate-800 pb-3 md:pb-0 pr-4">
+        <div className="flex items-center space-x-3 border-b md:border-b-0 md:border-r border-line pb-3 md:pb-0 pr-4">
           <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
             <ShieldCheck className="w-5 h-5" />
           </div>
@@ -109,7 +109,7 @@ export const CapacityBanner: React.FC<CapacityBannerProps> = ({ student, snapsho
             </div>
           </div>
 
-          <div className="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-end">
+          <div className="px-3 py-1.5 rounded-xl bg-slate-800 border border-line flex flex-col items-end">
             <span className="text-[10px] text-slate-400 uppercase font-semibold">Active Risk</span>
             <span
               className={`text-xs font-bold px-1.5 py-0.5 rounded mt-0.5 ${

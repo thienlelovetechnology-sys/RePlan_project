@@ -21,7 +21,7 @@ export const DebtSummary: React.FC<DebtSummaryProps> = ({ debtCount, debtMinutes
               <RotateCcw className="mt-0.5 h-5 w-5 text-amber-300" />
               <div><h2 className="font-bold text-white">{overdueCount} sessions need a check-in</h2><p className="mt-1 text-sm leading-6 text-slate-300">Confirm whether you studied so RePlan can update your plan accurately.</p></div>
             </div>
-            <button onClick={onOpenSchedule} className="focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-700 px-4 py-2 text-sm font-black text-slate-100">Review schedule <ArrowRight className="h-4 w-4" /></button>
+            <button onClick={onOpenSchedule} className="focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-black text-slate-100">Review schedule <ArrowRight className="h-4 w-4" /></button>
           </div>
         </section>
       );
@@ -48,7 +48,7 @@ export const DebtSummary: React.FC<DebtSummaryProps> = ({ debtCount, debtMinutes
             <button onClick={onReview} className="focus-ring mt-2 text-sm font-semibold text-slate-300 underline decoration-slate-600 underline-offset-4 hover:text-white">Review reasons</button>
           </div>
         </div>
-        <button onClick={onRecover} className="focus-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-slate-700 px-5 py-3 text-sm font-black text-slate-100 transition hover:bg-slate-800">
+        <button onClick={onRecover} className="focus-ring inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line px-5 py-3 text-sm font-black text-slate-100 transition hover:bg-slate-800">
           Recover plan <ArrowRight className="h-4 w-4" />
         </button>
       </div>

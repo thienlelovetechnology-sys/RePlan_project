@@ -1,72 +1,314 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock, FileText, Lightbulb, Mic, Presentation, RotateCcw, Volume2 } from 'lucide-react';
-import { apiRequest, jsonRequest } from '../services/apiClient';
-import { DEMO_ASSIGNMENT, DEMO_SOLUTION, DEMO_PLAN, MAX_FILE, formatTime, sourceLabel } from './pipeline';
-import type { DefensePlan, Feedback, UploadDocument, Source } from './pipeline';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { ArrowRight, Check, Clock3, Mic, PanelLeft, PanelRight, RotateCcw, Volume2 } from 'lucide-react';
+import { DefenseHistory } from './DefenseHistory';
+import { DocumentRow, Evidence, useDocumentUrl } from './DefenseSources';
+import { DEMO_ASSIGNMENT, DEMO_SOLUTION, formatTime } from './pipeline';
+import { defenseLevels, panelStyles, questionSource, type DefenseOptions } from './assignmentDefense';
+import { AssignmentAnalysisView, PresentationReport, RequirementReview } from './PresentationReport';
+import { ReviewSchedule, type ReviewSession } from './ReviewSchedule';
 import { VoicePractice } from './VoicePractice';
-const panel = 'defense-pane';
-const primary='focus-ring inline-flex items-center justify-center gap-2 replan-primary min-h-11 rounded-xl px-4 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-40';
-const secondary='focus-ring inline-flex items-center justify-center gap-2 min-h-11 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm font-bold text-slate-200 hover:bg-white/10 disabled:opacity-40';
-const input='focus-ring min-h-32 w-full resize-y rounded-xl border border-slate-700 bg-slate-950 p-3 text-base leading-relaxed text-slate-100 placeholder:text-slate-500';
-const stages=['Tài liệu','Dàn ý & luyện nói','Phản biện','Nhận xét'];
-const labels={supported:'Có căn cứ',partial:'Chưa đầy đủ',unclear:'Chưa rõ / chưa trả lời',insufficient:'Không đủ nguồn để chấm'};
-async function readDocument(file:File):Promise<UploadDocument>{
-  if(file.size>MAX_FILE)throw new Error(`${file.name} vượt 4 MB.`);
-  if(/\.txt$/i.test(file.name)){const content=await file.text();if(!content.trim()||content.length>100000)throw new Error('TXT phải có nội dung và không quá 100.000 ký tự.');return {name:file.name,mime:'text/plain',content};}
-  if(!/\.pdf$/i.test(file.name))throw new Error('Chỉ hỗ trợ PDF hoặc TXT ở phiên bản này.');
-  const data=await new Promise<string>((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]||'');r.onerror=()=>reject(new Error('Không đọc được file.'));r.readAsDataURL(file);});
-  return {name:file.name,mime:'application/pdf',content:data};
-}
-function FileInput({title,description,file,onChange,disabled}:{title:string;description:string;file:File|null;onChange:(f:File|null)=>void;disabled:boolean}){
-  return <label className="block border-t border-slate-800 py-4"><div className="mb-2 flex items-center gap-2 font-bold"><FileText size={20} className="text-indigo-300"/>{title}</div><p className="mb-3 text-sm text-slate-400">{description}</p><input type="file" accept=".pdf,.txt,application/pdf,text/plain" disabled={disabled} onChange={e=>onChange(e.target.files?.[0]||null)} className="focus-ring block w-full text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-500/20 file:px-3 file:py-2 file:font-bold file:text-indigo-200"/>{file&&<p className="mt-2 break-all text-xs text-cyan-200">{file.name} · {(file.size/1024).toFixed(1)} KB</p>}</label>;
-}
-function SourceBox({source,demo,files}:{source:Source;demo:boolean;files:(File|null)[]}){
-  const [url,setUrl]=useState('');const file=files[source.role==='assignment'?0:1];
-  useEffect(()=>{if(!file){setUrl('');return;}const u=URL.createObjectURL(file);setUrl(u);return()=>URL.revokeObjectURL(u);},[file]);
-  return <details className="rounded-xl border border-white/10 bg-slate-950/40 p-3"><summary className="cursor-pointer text-sm font-bold text-indigo-200">Nguồn: {sourceLabel(source)}</summary><p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-300">{source.quote}</p>{!demo&&url&&<a href={url+(source.page?`#page=${source.page}`:'')} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-cyan-200 underline">Mở file gốc để kiểm tra</a>} {!demo&&file?.name.toLowerCase().endsWith('.pdf')&&<p className="mt-2 text-xs text-amber-200">Trích dẫn/số trang do AI đọc, cần đối chiếu file gốc.</p>}</details>;
-}
-export function DefenseLab(){
-  const [stage,setStage]=useState(0),[plan,setPlan]=useState<DefensePlan|null>(null),[demo,setDemo]=useState(false);
-  const [assignment,setAssignment]=useState<File|null>(null),[solution,setSolution]=useState<File|null>(null);
-  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[cap,setCap]=useState<{configured:boolean;model:string}|null>(null),[verification,setVerification]=useState('');
-  const [part,setPart]=useState(0),[notes,setNotes]=useState(['','','','']),[showExample,setShowExample]=useState(false);
-  const [question,setQuestion]=useState(0),[answers,setAnswers]=useState<string[]>([]),[feedback,setFeedback]=useState<Feedback|null>(null);
-  const [seconds,setSeconds]=useState(0),[running,setRunning]=useState(false),[target,setTarget]=useState(3);
-  const [selfCheck,setSelfCheck]=useState<boolean[]>([]);
-  const active=useRef(true);
-  const labHeading = useRef<HTMLHeadingElement>(null);
+import { useAssignmentSession } from './useAssignmentSession';
+import './defenseLab.css';
+
+const stages = [['files', 'Files'], ['analysis', 'Analysis'], ['present', 'Present'], ['defense', 'Defense'], ['report', 'Report'], ['review', 'Review']] as const;
+const panels = [['sources', 'Nguồn'], ['presentation', 'Thuyết trình'], ['examiner', 'Phản biện']] as const;
+type Panel = typeof panels[number][0];
+const outcome = { supported: 'Có căn cứ', partial: 'Chưa đầy đủ', unclear: 'Chưa rõ / chưa trả lời', insufficient: 'Chưa đủ căn cứ xác minh' };
+const narrow = window.matchMedia('(max-width: 47.999rem)');
+const subscribe = (callback: () => void) => {
+  narrow.addEventListener('change', callback);
+  return () => narrow.removeEventListener('change', callback);
+};
+
+export function DefenseLab({ onSchedule }: { onSchedule?: (session: ReviewSession) => Promise<boolean> }) {
+  const session = useAssignmentSession();
+  const { stage, demo, plan, analysis, options, transcript, exchanges, feedback, report, busy } = session;
+  const compact = useSyncExternalStore(subscribe, () => narrow.matches);
+  const [panel, setPanel] = useState<Panel>('presentation');
+  const [sourcesOpen, setSourcesOpen] = useState(true);
+  const [examinerOpen, setExaminerOpen] = useState(true);
+  const [part, setPart] = useState(0);
+  const [question, setQuestion] = useState(0);
+  const [whole, setWhole] = useState(false);
+  const [example, setExample] = useState(false);
+  const [hint, setHint] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [completed, setCompleted] = useState<number[]>([]);
+  const [selfCheck, setSelfCheck] = useState<string[]>([]);
+  const [personal, setPersonal] = useState('');
   const stepHeading = useRef<HTMLHeadingElement>(null);
+  const questionHeading = useRef<HTMLHeadingElement>(null);
+  const assignmentUrl = useDocumentUrl(session.assignment);
+  const solutionUrl = useDocumentUrl(session.solution);
+  const urls = { assignment: assignmentUrl, solution: solutionUrl };
+  const progress = session.connectionStatus;
+  const statusText = progress?.phase === 'retry'
+    ? `Đang thử kết nối lại Gemini · lần ${progress.attempt}/3`
+    : progress?.phase === 'fallback' ? 'Đang thử model Gemini dự phòng đã xác minh'
+      : session.operation || (demo ? 'Bài mẫu tự đánh giá' : 'Strict Document Mode');
+  const current = plan?.steps[part];
+  const exchange = exchanges[question];
+  const liveTurn = exchange?.turn;
+  const stageIndex = stages.findIndex(([id]) => id === (stage === 'files' && busy ? 'analysis' : stage));
+  const presentationVisible = !compact || panel === 'presentation';
+  const examinerVisible = compact ? panel === 'examiner' : examinerOpen;
+
   useEffect(() => {
-    if (stage > 0) stepHeading.current?.focus();
-  }, [stage, part, question]);
-  useEffect(()=>{active.current=true;apiRequest<{configured:boolean;model:string}>('/api/v1/defense/capabilities').then(x=>{if(active.current)setCap(x);}).catch(()=>{});return()=>{active.current=false;if(typeof window.speechSynthesis!=='undefined')window.speechSynthesis.cancel();};},[]);
-  useEffect(()=>{if(!running)return;const timer=window.setInterval(()=>setSeconds(s=>s+1),1000);return()=>window.clearInterval(timer);},[running]);
-  const files=[assignment,solution];
-  function begin(p:DefensePlan,isDemo:boolean,v:string){setPlan(p);setDemo(isDemo);setVerification(v);setPart(0);setNotes(['','','','']);setAnswers(p.questions.map(()=>''));setSelfCheck(p.questions.map(()=>false));setQuestion(0);setFeedback(null);setSeconds(0);setRunning(false);setShowExample(false);setError('');setStage(1);}
-  async function analyze(){if(!assignment||!solution||busy)return;setBusy(true);setError('');try{const [a,s]=await Promise.all([readDocument(assignment),readDocument(solution)]);const data=await apiRequest<{plan:DefensePlan;verification:string}>('/api/v1/defense/analyze',jsonRequest({assignment:a,solution:s}));if(active.current)begin(data.plan,false,data.verification);}catch(e){if(active.current)setError((e as Error).message);}finally{if(active.current)setBusy(false);}}
-  async function evaluate(){if(!plan||busy)return;setError('');if(demo){setStage(3);return;}setBusy(true);try{const data=await apiRequest<{feedback:Feedback}>('/api/v1/defense/evaluate',jsonRequest({plan,presentation:notes,answers}));if(active.current){setFeedback(data.feedback);setStage(3);}}catch(e){if(active.current)setError((e as Error).message);}finally{if(active.current)setBusy(false);}}
-  function reset(){setStage(0);setPlan(null);setRunning(false);setError('');setFeedback(null);labHeading.current?.focus();}
-  function speak(t:string){if(!('speechSynthesis' in window)){setError('Trình duyệt không hỗ trợ đọc câu hỏi.');return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';const vi=window.speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('vi'));if(vi)u.voice=vi;u.onerror=()=>setError('Không đọc được câu hỏi. Hãy đọc văn bản trên màn hình.');window.speechSynthesis.speak(u);}
-  const current=plan?.steps[part], q=plan?.questions[question];
-  function movePart(n:number){setPart(n);setShowExample(false);}
-  function changeAnswer(v:string){setAnswers(old=>old.map((x,i)=>i===question?v.slice(0,6000):x));}
-  return <section className="defense-workspace" aria-label="Defense Lab" lang="vi" aria-busy={busy}>
-    <div className="flex flex-wrap items-start justify-between gap-4"><div><div className="mb-2 inline-flex items-center gap-2 text-xs font-black uppercase tracking-[.2em] text-indigo-300"><Presentation size={17}/> RePlan · Defense Lab</div><h1 ref={labHeading} tabIndex={-1} className="text-3xl font-black tracking-tight text-white sm:text-4xl">Luyện bảo vệ bài tập lớn</h1><p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300">Từ hai tài liệu đến bài nói rõ ràng: hiểu đề, giải thích phương pháp, trình bày các bước và bảo vệ lập luận.</p></div>{stage>0&&<button className={secondary} disabled={busy} onClick={reset}><RotateCcw size={16}/> Phiên mới</button>}</div>
-    <ol className="defense-stepper" aria-label="Tiến trình luyện tập">
-      {stages.map((label, index) => (
-        <li key={label} className="defense-step" aria-current={stage === index ? 'step' : undefined}>
-          <span className="mr-2 tabular-nums" aria-hidden="true">{index + 1}.</span>
-          <strong>{label}</strong>
-          {index < stage && <CheckCircle2 size={15} className="ml-2 inline text-cyan-300" aria-label="Đã qua" />}
-        </li>
-      ))}
-    </ol>
-    {error&&<div role="alert" className="rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-sm text-rose-200">{error}</div>}
-    {stage===0&&<div className="defense-layout defense-setup"><div className={panel}><h2 className="text-xl font-bold">Chọn tài liệu</h2><p className="mt-2 text-sm text-slate-400">PDF hoặc TXT, tối đa 4 MB mỗi file. DOCX hãy xuất PDF trước.</p><div className="mt-5 space-y-3"><FileInput title="File đề bài" description="Mục tiêu, điều kiện, yêu cầu cần đáp ứng." file={assignment} onChange={setAssignment} disabled={busy}/><FileInput title="File lời giải" description="Phương pháp và các bước nhóm đã thực hiện." file={solution} onChange={setSolution} disabled={busy}/></div><p className="mt-4 text-xs leading-relaxed text-slate-400">Phân tích bằng Gemini gửi nội dung hai file lên dịch vụ Google. Chỉ tải tài liệu bạn có quyền chia sẻ. Không dùng web; trích dẫn PDF do model đọc cần kiểm tra lại.</p><button className={`${primary} mt-4 w-full`} disabled={!assignment||!solution||busy} onClick={()=>void analyze()}>{busy?'Đang đọc tài liệu…':'Tạo dàn ý thuyết trình'}<ArrowRight size={16}/></button><p className="mt-2 text-xs text-slate-400">{cap?cap.configured?`API đã cấu hình · ${cap.model} (chưa xác minh quyền truy cập)`:'Chưa cấu hình Gemini · có thể thử bài mẫu':'Chưa xác định trạng thái API'}</p></div><aside className={panel}><div className="flex items-center gap-2 text-cyan-200"><Lightbulb size={22}/><h2 className="text-lg font-bold">Thử ngay, không cần API</h2></div><p className="mt-3 text-sm text-slate-300">Bài mẫu Giải tích 1 giúp bạn hiểu cách phòng thuyết trình hoạt động trước khi tải bài thật.</p><details className="mt-4 rounded-xl bg-slate-950/60 p-3"><summary className="cursor-pointer text-sm font-bold">Đề bài mẫu</summary><p className="mt-2 text-sm text-slate-300">{DEMO_ASSIGNMENT}</p></details><details className="mt-2 rounded-xl bg-slate-950/60 p-3"><summary className="cursor-pointer text-sm font-bold">Lời giải mẫu</summary><p className="mt-2 text-sm text-slate-300">{DEMO_SOLUTION}</p></details><button className={`${secondary} mt-4 w-full`} disabled={busy} onClick={()=>begin(DEMO_PLAN,true,'DEMO')}>Thử bài mẫu <ArrowRight size={16}/></button><div className="mt-5 border-t border-white/10 pt-4 text-sm leading-relaxed text-slate-400">Bạn sẽ được hướng dẫn nói theo 4 phần, sau đó trả lời câu hỏi mở như một buổi vấn đáp. Bài mẫu có đáp án để tự đối chiếu, không chấm bằng AI.</div></aside></div>}
-    {stage>0&&plan&&<div className="flex flex-wrap items-center gap-2 text-sm"><span className="rounded-lg bg-indigo-500/15 px-3 py-1.5 font-bold text-indigo-200">{demo?'Bài mẫu · không AI':verification==='TXT_QUOTE_CHECK'?'AI · đã so khớp trích dẫn TXT':'AI · nguồn PDF cần kiểm tra'}</span><span className="text-slate-300">{plan.topic}</span></div>}
-    {stage===1&&plan&&current&&<div className="defense-layout"><aside className={panel}><h2 className="flex items-center gap-2 text-lg font-bold"><BookOpen size={20} className="text-indigo-300"/> Dàn ý bài nói</h2><p className="mt-2 text-sm leading-relaxed text-slate-400">{plan.notes}</p><div className="mt-4 space-y-2">{plan.steps.map((s,i)=><button key={i} onClick={()=>movePart(i)} aria-current={i===part ? "step" : undefined} className={`focus-ring flex w-full items-start gap-3 border-b p-3 text-left ${i===part?'border-indigo-400/70 bg-indigo-500/15':'border-white/10 bg-slate-950/30'}`}><span className="mt-0.5 text-xs font-bold text-indigo-200">0{i+1}</span><span className="flex-1"><strong className="block text-sm">{s.title}</strong><span className="mt-1 block text-xs text-slate-400">{s.goal}</span></span>{notes[i].trim()&&<CheckCircle2 size={16} className="text-cyan-300"/>}</button>)}</div><div className="mt-5 rounded-xl bg-slate-950/50 p-3"><div className="flex items-center justify-between"><span className="flex items-center gap-2 text-sm text-slate-300"><Clock size={16}/> Thời gian luyện</span><strong className="text-xl tabular-nums">{formatTime(seconds)}</strong></div><div className="mt-3 flex flex-wrap items-center gap-2"><label className="text-xs text-slate-400">Mục tiêu <select value={target} onChange={e=>setTarget(Number(e.target.value))} className="rounded border border-white/15 bg-slate-900 px-2 py-1 text-slate-200"><option value={3}>3 phút</option><option value={5}>5 phút</option><option value={10}>10 phút</option></select></label><button className={secondary} onClick={()=>setRunning(!running)}>{running?'Tạm dừng':'Bắt đầu giờ'}</button></div><div role="progressbar" aria-label="Tiến độ thời gian luyện" aria-valuemin={0} aria-valuemax={target*60} aria-valuenow={Math.min(seconds,target*60)} className="mt-3 h-2 overflow-hidden rounded-full bg-slate-700"><div className="h-full bg-indigo-400" style={{width:`${Math.min(100,seconds/(target*60)*100)}%`}}/></div></div></aside><div className={`${panel} space-y-4`}><div className="text-xs font-bold uppercase tracking-wider text-indigo-300">Phần {part+1} / 4</div><h2 ref={stepHeading} tabIndex={-1} className="text-2xl font-black">{current.title}</h2><p className="text-sm text-slate-300">{current.goal}</p><div className="rounded-xl border border-cyan-400/25 bg-cyan-500/10 p-4"><p className="text-xs font-bold uppercase tracking-wider text-cyan-200">Gợi ý tự trình bày</p><p className="mt-1 font-semibold">{current.cue}</p></div><button className={secondary} onClick={()=>setShowExample(!showExample)} aria-expanded={showExample}><Lightbulb size={16}/>{showExample?'Ẩn lời nói mẫu':'Xem cách nói mẫu'}</button>{showExample&&<div className="rounded-xl bg-indigo-500/10 p-4 text-sm leading-relaxed text-indigo-100">{current.example}<p className="mt-2 text-xs text-indigo-300">Đừng học thuộc; hãy diễn đạt lại bằng lời của bạn.</p></div>}<SourceBox source={current.source} demo={demo} files={files}/><label className="block text-sm font-bold" htmlFor="practice-note">Lời thuyết trình của bạn</label><textarea id="practice-note" className={input} rows={5} maxLength={6000} value={notes[part]} onChange={e=>setNotes(old=>old.map((x,i)=>i===part?e.target.value:x))} placeholder="Hãy nói như đang đứng trước giảng viên, hoặc nhập nội dung ở đây…"/><VoicePractice key={`part-${part}`} onText={t=>setNotes(old=>old.map((x,i)=>i===part?(x+' '+t).trim().slice(0,6000):x))}/><div className="flex flex-wrap justify-between gap-2"><button className={secondary} onClick={()=>part>0?movePart(part-1):reset()}><ArrowLeft size={16}/>{part>0?'Phần trước':'Đổi tài liệu'}</button>{part<3?<button className={primary} onClick={()=>movePart(part+1)}>Phần tiếp theo <ArrowRight size={16}/></button>:<button className={primary} onClick={()=>{setRunning(false);setStage(2);setQuestion(0);}}>Kết thúc & phản biện <ArrowRight size={16}/></button>}</div><p className="text-xs text-slate-400">Có thể bỏ qua một phần chưa biết để luyện tiếp. Chuyển phần sẽ kết thúc phiên ghi âm/nhận diện của phần đó.</p></div></div>}
-    {stage===2&&plan&&q&&<div className="defense-layout"><aside className={panel}><h2 className="mt-3 text-xl font-bold">{demo ? 'Phản biện mẫu' : 'Phản biện với AI'}</h2><p className="mt-2 text-sm text-slate-400">Trả lời theo tài liệu, giải thích vì sao thay vì chỉ đọc công thức. Có thể nói hoặc nhập văn bản.</p><p className="mt-5 text-xs text-slate-400">Thời gian luyện nói: {formatTime(seconds)}</p><div className="mt-4 flex flex-wrap gap-2">{plan.questions.map((_,i)=><button key={i} aria-label={`Câu ${i+1}${answers[i].trim() ? ", đã nhập câu trả lời" : ""}`} aria-current={i===question ? "step" : undefined} onClick={()=>setQuestion(i)} disabled={busy} className={`defense-question focus-ring rounded-xl font-bold ${i===question?'bg-indigo-500':answers[i].trim()?'bg-cyan-500/20 text-cyan-100':'bg-slate-800 text-slate-300'}`}>{i+1}</button>)}</div></aside><div className={`${panel} space-y-4`}><p className="text-xs font-bold uppercase tracking-wider text-indigo-300">Câu {question+1} / {plan.questions.length}</p><h2 ref={stepHeading} tabIndex={-1} className="text-xl font-bold leading-relaxed">{q.question}</h2><div className="flex flex-wrap items-center gap-2"><button className={secondary} onClick={()=>speak(q.question)}><Volume2 size={16}/> Đọc câu hỏi</button><span className="text-xs text-slate-400">{sourceLabel(q.source)}</span></div><label htmlFor="defense-answer" className="block text-sm font-bold">Câu trả lời của bạn</label><textarea id="defense-answer" rows={5} className={input} maxLength={6000} value={answers[question]||''} onChange={e=>changeAnswer(e.target.value)} disabled={busy} placeholder="Thưa thầy cô, theo bài làm của nhóm em…"/><VoicePractice key={`q-${question}`} disabled={busy} onText={t=>setAnswers(old=>old.map((x,i)=>i===question?(x+' '+t).trim().slice(0,6000):x))}/><div className="flex flex-wrap justify-between gap-2"><button className={secondary} disabled={busy} onClick={()=>question?setQuestion(question-1):setStage(1)}><ArrowLeft size={16}/> Quay lại</button>{question<plan.questions.length-1?<button className={primary} disabled={busy} onClick={()=>setQuestion(question+1)}>Câu tiếp theo <ArrowRight size={16}/></button>:<button className={primary} disabled={busy} onClick={()=>void evaluate()}>{busy?'Đang đánh giá…':'Xem nhận xét'}</button>}</div>{!demo&&error&&<button className={secondary} disabled={busy} onClick={()=>{setFeedback(null);setStage(3);}}>Xem đáp án tham khảo (không AI)</button>}<p className="text-xs text-slate-400">Có thể bỏ trống nếu chưa biết. Đáp án và nguồn chi tiết được mở ở cuối để bạn tự kiểm tra.</p></div></div>}
-    {stage===3&&plan&&<div className="defense-layout"><aside className={`${panel} space-y-4`}><h2 ref={stepHeading} tabIndex={-1} className="text-xl font-bold">Kết quả luyện tập</h2><p className="text-sm text-slate-400">{demo?'Tự đánh giá dựa trên đáp án mẫu.':feedback?'Nhận xét từ Gemini, không phải điểm thi chính thức.':'Đáp án tham khảo, chưa có đánh giá AI.'}</p><div className="grid grid-cols-2 gap-2"><div className="rounded-xl bg-slate-950/60 p-3"><p className="text-xs text-slate-400">Phần đã nhập</p><p className="mt-1 text-2xl font-black">{notes.filter(x=>x.trim()).length}/4</p></div><div className="rounded-xl bg-slate-950/60 p-3"><p className="text-xs text-slate-400">Câu đã trả lời</p><p className="mt-1 text-2xl font-black">{answers.filter(x=>x.trim()).length}/{answers.length}</p></div></div>{feedback&&<><p className="text-sm leading-relaxed">{feedback.summary}</p><div className="rounded-xl bg-indigo-500/10 p-3 text-sm leading-relaxed text-indigo-100">{feedback.presentation}</div></>}<h3 className="font-bold text-cyan-200">Cách cải thiện bài nói</h3><p className="text-sm leading-relaxed text-slate-300">Mở đầu bằng mục tiêu; giải thích lý do chọn phương pháp; nối các bước bằng “vì vậy”; kết thúc bằng kết quả và đối chiếu đề bài. Luyện lại phần chưa giải thích rõ.</p><button className={`${secondary} w-full`} onClick={()=>{setStage(1);setPart(0);setShowExample(false);setFeedback(null);}}>Luyện lại bài nói</button><button className={`${primary} w-full`} onClick={reset}>Phiên mới</button></aside><div className={`${panel} space-y-4`}><h2 className="text-xl font-bold">Đối chiếu từng câu hỏi</h2>{plan.questions.map((item,i)=><div key={i} className="space-y-3 border-t border-slate-800 py-4"><h3 className="font-bold">{i+1}. {item.question}</h3><p className="whitespace-pre-wrap break-words text-sm text-slate-300"><strong>Lời bạn:</strong> {answers[i]||'Chưa trả lời.'}</p><p className="text-sm leading-relaxed text-cyan-100"><strong>Đáp án tham khảo:</strong> {item.expected}</p>{feedback?<div className="rounded-xl bg-indigo-500/10 p-3 text-sm"><strong className="text-indigo-200">{labels[feedback.answers[i].status]}</strong><p className="mt-1 text-slate-300">{feedback.answers[i].feedback}</p></div>:<label className="flex items-center gap-2 text-sm text-slate-300"><input type="checkbox" checked={selfCheck[i]||false} onChange={e=>setSelfCheck(old=>old.map((x,j)=>j===i?e.target.checked:x))}/> Tôi có thể giải thích phần này bằng lời của mình</label>}<SourceBox source={item.source} demo={demo} files={files}/></div>)}{feedback?<div className="rounded-xl border border-amber-400/25 bg-amber-500/5 p-4"><h3 className="font-bold text-amber-200">Ôn lại</h3>{feedback.review.length?feedback.review.map((x,i)=><p key={i} className="mt-2 text-sm text-slate-300">• {x}</p>):<p className="mt-2 text-sm text-slate-300">Không có đề xuất ôn riêng từ phiên này.</p>}</div>:<p className="text-sm text-slate-400">Đã tự xác nhận {selfCheck.filter(Boolean).length}/{plan.questions.length} nội dung. Đây không phải điểm chấm tự động.</p>}<p className="text-xs text-slate-400">Phiên bản cơ bản chỉ đưa ra gợi ý ôn tập, không tự thay đổi lịch, Learning Debt hay Neuron Map.</p></div></div>}
-    <p className="text-center text-xs text-slate-500">Phiên luyện tập chỉ lưu tạm trong trang; đổi tab điều hướng hoặc tải lại sẽ mất phiên. Không có hội đồng real-time hay chấm chất lượng âm thanh.</p>
+    if (stage !== 'review') setPanel(stage === 'defense' ? 'examiner' : 'presentation');
+    if (stage === 'defense') setExaminerOpen(true);
+  }, [stage]);
+
+  useEffect(() => {
+    if (stage === 'defense' && examinerVisible) questionHeading.current?.focus();
+    else if (stage !== 'files' && presentationVisible) stepHeading.current?.focus();
+  }, [stage, part, question, presentationVisible, examinerVisible]);
+
+  function newSession(clearFiles = false) {
+    session.reset();
+    if (clearFiles) { session.setAssignment(null); session.setSolution(null); }
+    setPart(0);
+    setQuestion(0);
+    setCompleted([]);
+    setSelfCheck([]);
+    setPersonal('');
+    setExample(false);
+    setWhole(false);
+    setSourcesOpen(true);
+  }
+
+  function openPart(index: number) {
+    setPart(index);
+    setExample(false);
+    setPanel('presentation');
+    if (stage === 'report' || stage === 'review') { setCompleted([]); session.revisit('present'); }
+    else session.setStage('present');
+  }
+
+  function openQuestion(index: number) {
+    window.speechSynthesis?.cancel();
+    setHint(false);
+    setQuestion(index);
+    setPanel('examiner');
+  }
+
+  function speak(value: string) {
+    if (!('speechSynthesis' in window)) { session.setError('Trình duyệt không hỗ trợ đọc câu hỏi.'); return; }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(value);
+    utterance.lang = 'vi-VN';
+    const voice = window.speechSynthesis.getVoices().find(item => item.lang.toLowerCase().startsWith('vi'));
+    if (voice) utterance.voice = voice;
+    utterance.onerror = event => {
+      if (!['canceled', 'interrupted'].includes(event.error)) session.setError('Không đọc được câu hỏi. Bạn vẫn có thể đọc trên màn hình.');
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  return <section className="dl" lang="vi" aria-labelledby="dl-title">
+    <header className="dl-header">
+      <div className="dl-brand"><span className="dl-mark"><Mic size={20} aria-hidden="true" /></span><div>
+        <h1 id="dl-title">RePlan Assignment Defense</h1>
+        <p>{plan?.topic || 'Protect What You Produce'}</p>
+      </div></div>
+      {plan && <button className="dl-button" onClick={() => newSession()} disabled={busy}><RotateCcw size={16} aria-hidden="true" /> Phiên mới</button>}
+    </header>
+    <div className="dl-progress">
+      <ol aria-label="Tiến trình phiên">{stages.map(([, label], index) => <li key={label} aria-current={index === stageIndex ? 'step' : undefined}>
+        <span aria-hidden="true">{index < stageIndex ? <Check size={13} /> : index + 1}</span> {label}
+      </li>)}</ol>
+      <p role="status"><span className="dl-status-dot" aria-hidden="true" />{statusText}</p>
+    </div>
+    {session.error && <p className="dl-alert" role="alert">{session.error}</p>}
+    {session.historyError && <p className="dl-alert" role="alert">{session.historyError}</p>}
+    <nav className="dl-mobile-tabs" aria-label="Vùng làm việc">
+      {panels.map(([id, label]) => <button key={id} className="dl-button" aria-controls={`dl-${id}`} aria-pressed={panel === id} onClick={() => { if (id !== 'examiner') window.speechSynthesis?.cancel(); setPanel(id); }}>{label}</button>)}
+    </nav>
+    <div className="dl-layout" data-panel={panel} data-sources={sourcesOpen} data-examiner={examinerOpen}>
+      <aside id="dl-sources" className="dl-pane dl-sources" aria-labelledby="dl-source-title">
+        <div className="dl-pane-header"><h2 id="dl-source-title">Nguồn tài liệu</h2>
+          <button className="dl-button dl-icon dl-collapse" aria-controls="dl-source-body" aria-expanded={sourcesOpen} aria-label={sourcesOpen ? 'Thu gọn nguồn' : 'Mở rộng nguồn'} onClick={() => setSourcesOpen(!sourcesOpen)}><PanelLeft size={18} aria-hidden="true" /></button>
+        </div>
+        <div className="dl-pane-body" id="dl-source-body">
+          <ul className="dl-documents">
+            <DocumentRow label="Đề bài" file={session.assignment} url={urls.assignment} example={demo ? DEMO_ASSIGNMENT : undefined} disabled={busy} locked={!!plan} onChange={file => { session.setError(''); session.setAssignment(file); }} />
+            <DocumentRow label="Lời giải" file={session.solution} url={urls.solution} example={demo ? DEMO_SOLUTION : undefined} disabled={busy} locked={!!plan} onChange={file => { session.setError(''); session.setSolution(file); }} />
+          </ul>
+          {plan ? <>
+            <button className="dl-button dl-quiet" disabled={busy} onClick={() => newSession()}>Đổi tài liệu</button>
+            <section className="dl-divider"><h3>Dàn ý bài nói</h3>
+              {plan.notes && <p className="dl-muted">{plan.notes}</p>}
+              <ol className="dl-outline">{plan.steps.map((step, index) => <li key={index}>
+                <button className="dl-outline-item" disabled={busy} aria-current={stage === 'present' && index === part ? 'step' : undefined} onClick={() => openPart(index)}>
+                  <span aria-hidden="true">{index + 1}</span><span>{step.title}{completed.includes(index) && <small>Đã hoàn thành</small>}</span>
+                </button>
+              </li>)}</ol>
+            </section>
+            <section className="dl-divider"><h3>Trích đoạn từ tài liệu</h3>{plan.steps.map((step, index) => step.source && <div className="dl-reference" key={index}><p className="dl-muted">{step.title}</p><Evidence source={step.source} urls={urls} demo={demo} verified={!demo} /></div>)}</section>
+          </> : <p className="dl-muted">PDF hoặc TXT, tối đa 4 MB mỗi tệp. PDF cần lớp văn bản để xác minh nguồn.</p>}
+          <div className="dl-divider"><label htmlFor="dl-personal">Ghi chú cá nhân</label>
+            <textarea id="dl-personal" rows={3} maxLength={6000} value={personal} onChange={event => setPersonal(event.target.value)} />
+            <p className="dl-muted">Chỉ lưu trong phiên, không dùng để chấm.</p>
+          </div>
+        </div>
+      </aside>
+
+      <article id="dl-presentation" className="dl-pane dl-presentation" aria-labelledby="dl-presentation-title">
+        <div className="dl-pane-header"><h2 id="dl-presentation-title">Thuyết trình</h2></div>
+        <div className="dl-pane-body dl-paper">
+          {stage === 'files' && <>
+            <h3 className="dl-document-heading">Chuẩn bị bài bảo vệ</h3>
+            <p>Chọn đề bài và lời giải riêng. RePlan đối chiếu hai tài liệu để dựng dàn ý, sau đó tạo câu hỏi từ bài nói và bằng chứng trong tài liệu.</p>
+            <fieldset className="dl-settings dl-divider"><legend>Thiết lập phiên</legend>
+              <label>Phong cách hội đồng <select value={options.style} disabled={busy} onChange={event => session.setOptions({ ...options, style: event.target.value as DefenseOptions['style'] })}>
+                {Object.entries(panelStyles).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select></label>
+              <label>Cấp độ <select value={options.level} disabled={busy} onChange={event => session.setOptions({ ...options, level: Number(event.target.value) as DefenseOptions['level'] })}>
+                {Object.entries(defenseLevels).map(([id, label]) => <option key={id} value={id}>Level {id} — {label}</option>)}
+              </select></label>
+              <p className="dl-muted">Strict Document Mode đang bật. Văn bản trích từ hai tệp được gửi tới Gemini. Chỉ chọn tài liệu bạn có quyền chia sẻ.</p>
+            </fieldset>
+            <div className="dl-actions">
+              <button className="dl-button dl-primary" disabled={!session.assignment || !session.solution || busy} onClick={() => void session.analyze()}>{busy ? 'Đang phân tích…' : session.error ? 'Thử phân tích lại' : 'Phân tích tài liệu'}<ArrowRight size={16} aria-hidden="true" /></button>
+              <button className="dl-button dl-source-shortcut" onClick={() => setPanel('sources')}>Chọn tài liệu</button>
+            </div>
+            {session.capabilities?.configured === false && <p className="dl-muted">Chưa cấu hình Gemini. Bạn vẫn có thể thử bài mẫu.</p>}
+            <section className="dl-divider"><h3>Thử với bài Giải tích 1</h3><p className="dl-muted">Phiên minh họa để tự đối chiếu. Không cần API key và không có điểm AI.</p>
+              <details><summary>Đề bài mẫu</summary><p>{DEMO_ASSIGNMENT}</p></details>
+              <details><summary>Lời giải mẫu</summary><p>{DEMO_SOLUTION}</p></details>
+              <button className="dl-button" disabled={busy} onClick={() => { newSession(); session.startDemo(); }}>Thử bài mẫu</button>
+            </section>
+          </>}
+          {stage === 'analysis' && <>
+            <h3 className="dl-document-heading" ref={stepHeading} tabIndex={-1}>Phân tích tài liệu</h3>
+            {analysis ? <AssignmentAnalysisView analysis={analysis} urls={urls} demo={demo} /> : <p>Dàn ý minh họa từ hai tài liệu mẫu. Xem trích đoạn trong vùng Nguồn.</p>}
+            <button className="dl-button dl-primary" onClick={() => openPart(0)}>Bắt đầu luyện trình bày <ArrowRight size={16} aria-hidden="true" /></button>
+          </>}
+          {stage === 'present' && plan && current && <>
+            <div className="dl-practice-meta">
+              <div><label htmlFor="dl-completion">Hoàn thành {completed.length}/{plan.steps.length} phần</label><progress id="dl-completion" value={completed.length} max={plan.steps.length} /></div>
+              <span className="dl-time"><Clock3 size={16} aria-hidden="true" /><span role="timer" aria-label="Thời gian luyện">{formatTime(session.seconds)}</span></span>
+            </div>
+            <div className="dl-actions dl-timer-controls">
+              <label>Mục tiêu <select value={session.target} disabled={session.running || session.seconds > 0 || busy} onChange={event => session.setTarget(Number(event.target.value))}><option value={3}>3 phút</option><option value={5}>5 phút</option><option value={10}>10 phút</option></select></label>
+              <button className="dl-button" disabled={busy} onClick={session.toggleTimer}>{session.running ? 'Tạm dừng' : 'Bắt đầu giờ'}</button>
+              <progress aria-label="Tiến độ thời gian luyện" value={Math.min(session.seconds, session.target * 60)} max={session.target * 60} />
+            </div>
+            <div className="dl-actions" role="group" aria-label="Cách luyện">
+              <button className="dl-button" disabled={busy} aria-pressed={!whole} onClick={() => setWhole(false)}>Từng phần</button>
+              <button className="dl-button" disabled={busy} aria-pressed={whole} onClick={() => setWhole(true)}>Toàn bộ bài</button>
+            </div>
+            {whole && <div className="dl-actions" role="group" aria-label="Phần nhận transcript">{plan.steps.map((step, index) => <button className="dl-button" key={index} disabled={busy} aria-pressed={part === index} onClick={() => openPart(index)}>{step.title}</button>)}</div>}
+            <p className="dl-kicker">Phần {part + 1}/{plan.steps.length}</p>
+            <h3 className="dl-document-heading" ref={stepHeading} tabIndex={-1}>{current.title}</h3>
+            <p><strong>Mục tiêu.</strong> {current.goal}</p>
+            <div className="dl-callout"><strong>Câu hỏi hướng dẫn</strong><p>{current.cue}</p></div>
+            <button className="dl-button dl-quiet" aria-expanded={example} aria-controls="dl-example" onClick={() => setExample(!example)}>{example ? 'Ẩn lời nói mẫu' : 'Xem lời nói mẫu'}</button>
+            <div className="dl-callout" id="dl-example" hidden={!example}>{current.example}</div>
+            {current.source && <Evidence source={current.source} urls={urls} demo={demo} verified={!demo} />}
+            <div className="dl-divider dl-editor">
+              <label htmlFor="practice-note">Lời thuyết trình của bạn</label>
+              <textarea id="practice-note" rows={5} maxLength={6000} disabled={busy} value={transcript[part]} onChange={event => session.editTranscript(part, event.target.value)} />
+              {presentationVisible && <VoicePractice key={`part-${whole ? 'whole' : part}-${retry}`} disabled={busy} onText={text => session.editTranscript(part, text, true)} />}
+              <div className="dl-actions">
+                <button className="dl-button" disabled={busy} onClick={() => { setRetry(value => value + 1); setCompleted(old => old.filter(index => index !== part)); session.resetTimer(); }}>Luyện lại phần này</button>
+                <button className="dl-button" disabled={busy || completed.includes(part)} onClick={() => setCompleted(old => [...old, part])}><Check size={16} aria-hidden="true" />{completed.includes(part) ? 'Đã hoàn thành' : 'Đánh dấu hoàn thành'}</button>
+              </div>
+              <p className="dl-muted">{whole ? 'Chọn phần đang nói để chuyển đích transcript. Ghi âm toàn bài tiếp tục khi đổi phần.' : 'Đổi phần sẽ dừng ghi âm và nhận diện của phần hiện tại.'}</p>
+            </div>
+            <div className="dl-actions dl-footer-actions">
+              <button className="dl-button" disabled={busy} onClick={() => part > 0 ? openPart(part - 1) : session.setStage('analysis')}>{part > 0 ? 'Phần trước' : 'Về phân tích'}</button>
+              <button className="dl-button dl-primary" disabled={busy} onClick={() => {
+                if (!whole && part < plan.steps.length - 1) openPart(part + 1);
+                else { openQuestion(0); void session.prepareDefense(); }
+              }}>{busy ? 'Đang chuẩn bị phản biện…' : !whole && part < plan.steps.length - 1 ? 'Phần tiếp theo' : 'Kết thúc & phản biện'}<ArrowRight size={16} aria-hidden="true" /></button>
+            </div>
+          </>}
+          {(stage === 'defense' || stage === 'report' || stage === 'review') && plan && <>
+            <h3 className="dl-document-heading" ref={stepHeading} tabIndex={-1}>{stage === 'report' ? 'Báo cáo bảo vệ' : stage === 'review' ? 'Kế hoạch luyện lại' : 'Bài nói của bạn'}</h3>
+            <p>{transcript.filter(text => text.trim()).length}/4 phần có nội dung · {formatTime(session.seconds)} đã đo</p>
+            {stage === 'report' && <>
+              {report ? <PresentationReport report={report} urls={urls} /> : <p className="dl-callout">{demo ? 'Bài mẫu tự đánh giá. Không có điểm AI.' : 'Phiên tự đối chiếu. Chưa có điểm AI.'}</p>}
+              {feedback && <p>{feedback.presentation}</p>}
+              {analysis && <RequirementReview analysis={analysis} urls={urls} demo={demo} onlyGaps />}
+              <button className="dl-button dl-primary" onClick={() => session.setStage('review')}>Mở kế hoạch ôn tập <ArrowRight size={16} aria-hidden="true" /></button>
+            </>}
+            {stage === 'review' && <>
+              {report?.improvements.length ? report.improvements.map((item, index) => <section className="dl-divider" key={index}>
+                <h4>{plan.steps[item.part].title}</h4><p>{item.action}</p><button className="dl-button" onClick={() => openPart(item.part)}>Luyện lại phần này</button>
+              </section>) : <p className="dl-muted">Đối chiếu các câu trả lời, rồi chọn phần còn yếu để giải thích lại bằng lời của mình.</p>}
+              {feedback?.review.length > 0 && <ul className="dl-guidance">{feedback.review.map((item, index) => <li key={index}>{item}</li>)}</ul>}
+              {onSchedule && <ReviewSchedule topic={plan.topic} suggestion={report?.improvements[0]?.action} onSchedule={onSchedule} />}
+            </>}
+            <div className="dl-transcripts">{plan.steps.map((step, index) => <details key={index}><summary>{step.title}</summary><p className="dl-preformatted">{transcript[index] || 'Chưa có nội dung.'}</p></details>)}</div>
+            <button className="dl-button" disabled={busy} onClick={() => openPart(stage === 'defense' ? part : 0)}>{stage === 'defense' ? 'Quay lại bài nói' : 'Luyện lại bài nói'}</button>
+            <button className="dl-button dl-source-shortcut" onClick={() => setPanel('examiner')}>Mở vùng phản biện</button>
+          </>}
+        </div>
+      </article>
+
+      <aside id="dl-examiner" className="dl-pane dl-examiner" aria-labelledby="dl-examiner-title">
+        <div className="dl-pane-header"><h2 id="dl-examiner-title">{demo ? 'Phản biện mẫu' : 'Hội đồng phản biện'}</h2>
+          <button className="dl-button dl-icon dl-collapse" aria-controls="dl-examiner-body" aria-expanded={examinerOpen} aria-label={examinerOpen ? 'Thu gọn phản biện' : 'Mở rộng phản biện'} onClick={() => { window.speechSynthesis?.cancel(); setExaminerOpen(!examinerOpen); }}><PanelRight size={18} aria-hidden="true" /></button>
+        </div>
+        <div className="dl-pane-body" id="dl-examiner-body">
+          {['files', 'analysis', 'present'].includes(stage) && <>
+            <h3>Chuẩn bị vấn đáp</h3>
+            <p>Phản biện bắt đầu sau khi kết thúc bài nói. AI xem xét từng câu bạn gửi và có thể hỏi thêm để làm rõ.</p>
+            <p className="dl-muted">{demo ? 'Bộ câu hỏi mẫu cố định.' : `${panelStyles[options.style]} · Level ${options.level} — ${defenseLevels[options.level]}`}</p>
+          </>}
+          {stage === 'defense' && exchange && <>
+            <p className="dl-kicker">Câu {question + 1}/{exchanges.length}{exchange.entry.depth > 0 ? ` · Bổ sung ${exchange.entry.depth}/2` : ''}</p>
+            <div className="dl-actions dl-questions" role="group" aria-label="Chọn câu hỏi">{exchanges.map((item, index) => <button key={item.entry.questionId} className="dl-button" disabled={busy || (!demo && index > question && !exchanges[index - 1].turn)} aria-current={index === question ? 'step' : undefined} aria-label={`Câu ${index + 1}${item.answer.trim() ? ', đã trả lời' : ''}`} onClick={() => openQuestion(index)}>{index + 1}{item.answer.trim() && <Check size={13} aria-hidden="true" />}</button>)}</div>
+            <h3 tabIndex={-1} ref={questionHeading}>{exchange.entry.question}</h3>
+            <p className="dl-muted">{exchange.entry.concept}{exchange.entry.relatedRequirementId ? ` · ${exchange.entry.relatedRequirementId}` : ''}</p>
+            <button className="dl-button" disabled={busy} onClick={() => speak(exchange.entry.question)}><Volume2 size={16} aria-hidden="true" /> Đọc câu hỏi</button>
+            {exchange.entry.hint && <><button className="dl-button dl-quiet" aria-expanded={hint} onClick={() => setHint(!hint)}>{hint ? 'Ẩn gợi ý' : 'Xin gợi ý'}</button>{hint && <p className="dl-callout">{exchange.entry.hint}</p>}</>}
+            <div className="dl-editor"><label htmlFor="defense-answer">Câu trả lời của bạn</label>
+              <textarea id="defense-answer" rows={5} maxLength={6000} value={exchange.answer} disabled={busy || !!liveTurn} onChange={event => session.editAnswer(question, event.target.value)} />
+              {!liveTurn && examinerVisible && <VoicePractice key={exchange.entry.questionId} disabled={busy} onText={text => session.editAnswer(question, text, true)} />}
+            </div>
+            {liveTurn && <section className="dl-callout" aria-live="polite">
+              <strong>{outcome[liveTurn.status]}</strong><p>{liveTurn.feedback}</p>
+              {([[liveTurn.correct, 'Ý đúng'], [liveTurn.missing, 'Ý thiếu'], [liveTurn.contradictions, 'Điểm mâu thuẫn']] as const).filter(([items]) => items.length).map(([items, label]) => <div key={label}><strong>{label}</strong><ul className="dl-guidance">{items.map((item, index) => <li key={index}>{item}</li>)}</ul></div>)}
+              {liveTurn.evidence && <Evidence source={liveTurn.evidence} urls={urls} demo={demo} verified />}
+            </section>}
+            <div className="dl-actions">
+              <button className="dl-button" disabled={busy} onClick={() => question ? openQuestion(question - 1) : openPart(part)}>Quay lại</button>
+              {!demo && !liveTurn ? <button className="dl-button dl-primary" disabled={busy} onClick={() => void session.submitAnswer(question)}>{busy ? 'Đang nhận xét…' : exchange.answer.trim() ? 'Gửi câu trả lời' : 'Bỏ qua câu này'}</button>
+                : question < exchanges.length - 1
+                  ? <button className="dl-button dl-primary" disabled={busy} onClick={() => openQuestion(question + 1)}>{exchanges[question + 1].entry.depth > exchange.entry.depth ? 'Câu hỏi bổ sung' : 'Câu tiếp theo'}</button>
+                  : <button className="dl-button dl-primary" disabled={busy || (!demo && exchanges.some(item => !item.turn))} onClick={() => void session.evaluate()}>{busy ? 'Đang tạo báo cáo…' : 'Xem báo cáo'}</button>}
+            </div>
+            {session.reportFailed && <button className="dl-button" onClick={() => session.finish()}>Tự đối chiếu với đáp án</button>}
+            <p className="dl-muted">Bạn có thể bỏ qua câu chưa biết. Đáp án tham khảo xuất hiện ở bước Review.</p>
+          </>}
+          {stage === 'report' && <>
+            <h3>Tổng kết phản biện</h3>
+            {feedback && <p>{feedback.summary}</p>}
+            {feedback && <ul className="dl-guidance">{feedback.answers.flatMap((item, index) => item.status !== 'supported' ? [<li key={index}><strong>Câu {index + 1} · {outcome[item.status]}</strong><p>{item.feedback}</p></li>] : [])}</ul>}
+            <button className="dl-button" onClick={() => { session.setStage('review'); setPanel('examiner'); }}>Ôn lại câu hỏi và đáp án</button>
+          </>}
+          {stage === 'review' && <>
+            <h3>Ôn lại câu hỏi</h3>
+            {exchanges.map(({ entry, answer }, index) => <details className="dl-divider" key={entry.questionId}>
+              <summary>{index + 1}. {entry.question}</summary>
+              <p className="dl-preformatted"><strong>Lời bạn.</strong> {answer || 'Chưa trả lời.'}</p>
+              <p><strong>Đáp án tham khảo.</strong> {entry.expectedAnswer}</p>
+              {feedback?.answers[index] ? <div className="dl-callout"><strong>{outcome[feedback.answers[index].status]}</strong><p>{feedback.answers[index].feedback}</p></div> :
+                <label className="dl-check"><input type="checkbox" checked={selfCheck.includes(entry.questionId)} onChange={event => setSelfCheck(old => event.target.checked ? [...old, entry.questionId] : old.filter(id => id !== entry.questionId))} /> Tôi có thể tự giải thích phần này</label>}
+              <Evidence source={questionSource(entry)} urls={urls} demo={demo} verified />
+              <button className="dl-button" onClick={() => { openQuestion(index); session.revisit('defense', index); }}>Trả lời lại</button>
+            </details>)}
+            {!feedback && <p className="dl-muted">Đã tự xác nhận {selfCheck.length}/{exchanges.length} nội dung.</p>}
+            <button className="dl-button dl-quiet" onClick={() => session.setStage('report')}>Quay lại báo cáo</button>
+          </>}
+        </div>
+      </aside>
+    </div>
+    <footer className="dl-history">
+      <DefenseHistory />
+      <p className="dl-muted">Lịch sử lưu điểm, transcript và câu trả lời trên trình duyệt này. Tệp gốc và bản ghi âm chỉ tồn tại trong phiên.</p>
+      <button className="dl-button dl-quiet" onClick={() => { if (window.confirm('Xóa tài liệu và dữ liệu nháp của phiên hiện tại?')) newSession(true); }} disabled={busy || (!plan && !session.assignment && !session.solution && !personal)}>Xóa dữ liệu phiên hiện tại</button>
+    </footer>
   </section>;
 }

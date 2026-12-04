@@ -42,7 +42,7 @@ export const RecoveryPlanReview: React.FC<RecoveryPlanReviewProps> = ({ debtItem
 
         <aside className="recovery-approval">
           <div className="flex items-center gap-3"><div><h2 className="font-black text-white">2. Approve schedule changes</h2><p className="text-xs text-slate-400">Transparent rules based on confirmed causes</p></div></div>
-          <details className="my-4 border-y border-slate-800 py-3 text-sm text-slate-300">
+          <details className="my-4 border-y border-line py-3 text-sm text-slate-300">
             <summary className="font-semibold">How sessions are adjusted</summary>
             <ul className="mt-3 list-disc space-y-2 pl-5">
               <li>Missing foundations or difficult lessons are split.</li>

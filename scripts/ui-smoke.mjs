@@ -3,7 +3,7 @@ import process from 'node:process';
 
 const port = 4173;
 const baseUrl = `http://127.0.0.1:${port}`;
-const server = spawn(process.execPath, ['dist/server.cjs'], {
+const server = spawn(process.execPath, ['build/server.cjs'], {
   cwd: process.cwd(),
   env: { ...process.env, NODE_ENV: 'production', PORT: String(port), OPENAI_API_KEY: '', GEMINI_API_KEY: '', API_KEY: '' },
   stdio: ['ignore', 'pipe', 'pipe'],

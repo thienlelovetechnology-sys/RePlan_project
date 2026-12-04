@@ -82,7 +82,7 @@ export const NeuronGraphView: React.FC<NeuronGraphViewProps> = ({
 
   return (
     <div className="space-y-4">
-      <section className="overflow-hidden rounded-xl border border-indigo-400/25 bg-[radial-gradient(circle_at_15%_20%,rgba(79,70,229,0.28),transparent_38%),#080d1b] ">
+      <section className="overflow-hidden rounded-xl border border-line bg-surface ">
         <div className="grid gap-5 p-5 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="flex min-w-0 items-center gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-amber-300/35 bg-amber-400/10 text-amber-300">
@@ -115,8 +115,8 @@ export const NeuronGraphView: React.FC<NeuronGraphViewProps> = ({
       </section>
 
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950 ">
-          <header className="flex flex-col gap-4 border-b border-slate-800 px-5 py-4 md:flex-row md:items-center md:justify-between">
+        <div className="overflow-hidden rounded-xl border border-line bg-slate-950 ">
+          <header className="flex flex-col gap-4 border-b border-line px-5 py-4 md:flex-row md:items-center md:justify-between">
             <div>
               <div className="flex items-center gap-2">
                 <Brain className="h-5 w-5 text-indigo-300" />
@@ -127,7 +127,7 @@ export const NeuronGraphView: React.FC<NeuronGraphViewProps> = ({
             </div>
             <div className="flex flex-wrap items-center gap-2" aria-label="Neuron status legend">
               {(['COMPLETED', 'IN_PROGRESS', 'AVAILABLE', 'FAILED', 'LOCKED'] as const).map((status) => (
-                <span key={status} className="flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2 py-1 text-[10px] font-bold text-slate-300">
+                <span key={status} className="flex items-center gap-1.5 rounded-full border border-line bg-slate-900 px-2 py-1 text-[10px] font-bold text-slate-300">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: neuronStatusMeta[status].color }} />
                   {neuronStatusMeta[status].label}
                 </span>
@@ -135,17 +135,13 @@ export const NeuronGraphView: React.FC<NeuronGraphViewProps> = ({
             </div>
           </header>
 
-          <div className="relative h-[420px] overflow-auto bg-[linear-gradient(rgba(99,102,241,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(99,102,241,0.06)_1px,transparent_1px)] bg-[size:28px_28px] sm:h-[610px]">
+          <div className="neuron-map-scroll relative h-[420px] overflow-auto sm:h-[610px]">
             <div
               className="relative origin-top-left transition-transform duration-200"
               style={{ width: model.width, height: model.height, transform: `scale(${zoom})` }}
             >
               <svg width={model.width} height={model.height} className="absolute inset-0" aria-hidden="true">
                 <defs>
-                  <filter id="neuron-glow" x="-100%" y="-100%" width="300%" height="300%">
-                    <feGaussianBlur stdDeviation="7" result="blur" />
-                    <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-                  </filter>
                   <marker id="neuron-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                     <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--replan-action)" />
                   </marker>
@@ -190,22 +186,22 @@ export const NeuronGraphView: React.FC<NeuronGraphViewProps> = ({
                     aria-label={`${roleLabel[role]}: ${getNeuronLabel(node)}. ${meta.label}${canStart ? '. Double click to start.' : ''}`}
                   >
                     <span
-                      className={`relative flex items-center justify-center rounded-full border text-white transition duration-200 group-hover:scale-110 ${isSelected ? 'ring-4 ring-white/25 ring-offset-4 ring-offset-slate-950' : ''}`}
+                      className={`relative flex items-center justify-center rounded-full border text-white transition duration-200 group-hover:scale-105 ${isSelected ? 'ring-2 ring-primary ring-offset-2 ring-offset-surface' : ''}`}
                       style={{
                         width: size,
                         height: size,
-                        borderColor: isGoal ? '#fbbf24' : meta.color,
+                        borderColor: isGoal ? 'var(--rp-primary)' : meta.color,
                         borderWidth: isGoal ? 5 : role === 'PHASE' ? 3 : 2,
-                        background: isGoal ? 'radial-gradient(circle at 35% 30%, #4338ca, #111827 72%)' : meta.soft,
-                        boxShadow: node.status === 'LOCKED' ? undefined : `0 0 ${isGoal ? 34 : 20}px ${meta.color}55`,
-                        filter: isGoal || node.status === 'IN_PROGRESS' ? 'url(#neuron-glow)' : undefined,
+                        background: isGoal ? 'var(--rp-active)' : meta.soft,
+
+
                       }}
                     >
                       {node.status === 'LOCKED' ? <LockKeyhole className="h-4 w-4 text-slate-400" /> : <NodeGlyph role={role} completed={node.status === 'COMPLETED'} />}
-                      {node.status === 'IN_PROGRESS' && <span className="absolute inset-[-9px] animate-pulse rounded-full border border-sky-300/60" />}
+                      {node.status === 'IN_PROGRESS' && <span className="absolute inset-[-9px] rounded-full border border-accent-outline" />}
                     </span>
-                    <span className={`mt-2 rounded-lg border px-2 py-1 text-[10px] font-bold leading-tight backdrop-blur ${
-                      isSelected ? 'border-indigo-300/60 bg-indigo-950/95 text-white' : 'border-slate-700/80 bg-slate-950/90 text-slate-300'
+                    <span className={`mt-2 rounded-lg border px-2 py-1 text-[10px] font-bold leading-tight ${
+                      isSelected ? 'border-indigo-300/60 bg-indigo-950/95 text-white' : 'border-line bg-slate-950/90 text-slate-300'
                     }`}>
                       {isGoal ? getNeuronLabel(node) : role === 'PHASE' ? `Cluster ${positioned.branchIndex + 1}` : getNeuronLabel(node)}
                     </span>
@@ -214,7 +210,7 @@ export const NeuronGraphView: React.FC<NeuronGraphViewProps> = ({
               })}
             </div>
 
-            <div className="sticky bottom-4 ml-auto mr-4 flex w-fit items-center gap-1 rounded-2xl border border-slate-700 bg-slate-950/90 p-1 shadow-xl backdrop-blur">
+            <div className="sticky bottom-4 ml-auto mr-4 flex w-fit items-center gap-1 rounded-2xl border border-line bg-slate-950/90 p-1">
               <button type="button" aria-label="Zoom out" onClick={() => setZoom((value) => Math.max(0.32, value - 0.1))} className="focus-ring flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-300 hover:bg-slate-800"><Minus className="h-4 w-4" /></button>
               <span className="w-12 text-center text-xs font-bold text-slate-400">{Math.round(zoom * 100)}%</span>
               <button type="button" aria-label="Zoom in" onClick={() => setZoom((value) => Math.min(1.15, value + 0.1))} className="focus-ring flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-300 hover:bg-slate-800"><Plus className="h-4 w-4" /></button>
@@ -224,7 +220,7 @@ export const NeuronGraphView: React.FC<NeuronGraphViewProps> = ({
         </div>
 
         <aside className="space-y-4">
-          <div className="rounded-xl border border-amber-300/25 bg-gradient-to-br from-amber-400/10 to-slate-900 p-5">
+          <div className="rounded-xl border border-amber-300/25 bg-active p-5">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-bold text-amber-200">Course mastery</p>
@@ -233,12 +229,12 @@ export const NeuronGraphView: React.FC<NeuronGraphViewProps> = ({
               <Trophy className="h-8 w-8 text-amber-300" />
             </div>
             <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-950">
-              <div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400" style={{ width: `${collectionPercent}%` }} />
+              <div className="h-full rounded-full bg-active" style={{ width: `${collectionPercent}%` }} />
             </div>
             <p className="mt-3 text-xs leading-5 text-slate-400">Green neurons have verified completion evidence.</p>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <div className="rounded-xl border border-line bg-slate-900 p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="text-[11px] font-bold" style={{ color: neuronStatusMeta[selected.node.status].color }}>{roleLabel[selected.role]}</span>

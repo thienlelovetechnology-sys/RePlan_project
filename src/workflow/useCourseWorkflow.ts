@@ -1,3 +1,4 @@
+import { recordStudyCheckIn } from '../study/streak';
 import { useCallback, useEffect, useState } from 'react';
 import {
   AvailabilityPreferences,
@@ -87,6 +88,7 @@ export function useCourseWorkflow() {
 
   const markScheduleLearned = useCallback(async (itemId: string) => {
     await workflowApi.updateScheduleStatus(itemId, 'LEARNED');
+    recordStudyCheckIn(itemId);
     await refresh();
   }, [refresh]);
 

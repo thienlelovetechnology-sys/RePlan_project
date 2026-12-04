@@ -12,7 +12,9 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
   const response = await fetch(path, init);
 
   if (!response.ok) {
-    let detail = `Request failed with status ${response.status}`;
+    let detail = response.status === 413
+      ? 'Tổng dung lượng yêu cầu vượt giới hạn máy chủ. Hãy giảm kích thước tài liệu và thử lại.'
+      : `Request failed with status ${response.status}`;
 
     try {
       const body = await response.json();

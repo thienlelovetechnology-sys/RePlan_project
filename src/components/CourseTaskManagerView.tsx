@@ -67,7 +67,7 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-slate-900 border border-line rounded-2xl p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2">
             <BookOpen className="w-4 h-4 text-indigo-400" />
@@ -80,7 +80,7 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center space-x-2 shadow-md shadow-indigo-600/20"
+          className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center space-x-2 shadow-md "
         >
           <Plus className="w-4 h-4" />
           <span>Add Study Task</span>
@@ -96,7 +96,7 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
             className={`cursor-pointer p-4 rounded-xl border transition-all ${
               filterCourseId === c.id
                 ? 'bg-slate-800 border-indigo-500 ring-2 ring-indigo-500/30'
-                : 'bg-slate-900/80 border-slate-800 hover:border-slate-700'
+                : 'bg-slate-900/80 border-line hover:border-line'
             }`}
           >
             <div className="flex items-center space-x-2">
@@ -115,8 +115,8 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
       </div>
 
       {/* Filter Bar & Task Cards */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+      <div className="bg-slate-900 border border-line rounded-2xl p-6 shadow-xl space-y-4">
+        <div className="flex items-center justify-between border-b border-line pb-4">
           <div className="flex items-center space-x-2">
             <Filter className="w-4 h-4 text-slate-400" />
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
@@ -145,7 +145,7 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
             return (
               <div
                 key={task.id}
-                className="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4 flex flex-col justify-between space-y-3"
+                className="bg-slate-800/80 border border-line rounded-xl p-4 flex flex-col justify-between space-y-3"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -173,7 +173,7 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
                   <p className="text-xs text-slate-300 line-clamp-2">{task.description}</p>
                 </div>
 
-                <div className="pt-3 border-t border-slate-700/60 flex items-center justify-between text-xs text-slate-300">
+                <div className="pt-3 border-t border-line flex items-center justify-between text-xs text-slate-300">
                   <span className="flex items-center space-x-1">
                     <Clock className="w-3.5 h-3.5 text-slate-400" />
                     <span>{task.estimatedMinutes}m</span>
@@ -191,10 +191,10 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
 
       {/* Add Task Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-scrim/55 flex items-center justify-center p-4">
           <form
             onSubmit={handleCreateTask}
-            className="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl relative"
+            className="bg-slate-900 border border-line rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl relative"
           >
             <button
               type="button"
@@ -217,7 +217,7 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Memory Management Page Table Exercise"
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full bg-slate-800 border border-line rounded-xl p-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
@@ -228,7 +228,7 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
                 <select
                   value={courseId}
                   onChange={(e) => setCourseId(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full bg-slate-800 border border-line rounded-xl p-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   {courses.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -249,7 +249,7 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
                     max={300}
                     value={estimatedMinutes}
                     onChange={(e) => setEstimatedMinutes(Number(e.target.value))}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full bg-slate-800 border border-line rounded-xl p-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
 
@@ -260,7 +260,7 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as PriorityLevel)}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full bg-slate-800 border border-line rounded-xl p-3 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   >
                     <option value="HIGH">High Priority</option>
                     <option value="MEDIUM">Medium Priority</option>
@@ -278,7 +278,7 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
                   onChange={(e) => setDescription(e.target.value)}
                   rows={2}
                   placeholder="Details or deliverables..."
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                  className="w-full bg-slate-800 border border-line rounded-xl p-3 text-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
                 />
               </div>
 
@@ -288,7 +288,7 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
                   id="optional"
                   checked={isOptional}
                   onChange={(e) => setIsOptional(e.target.checked)}
-                  className="w-4 h-4 text-indigo-600 rounded bg-slate-800 border-slate-700"
+                  className="w-4 h-4 text-indigo-600 rounded bg-slate-800 border-line"
                 />
                 <label htmlFor="optional" className="text-xs text-slate-300">
                   Optional Reading / Case Study (Safe to defer if overloaded)
@@ -296,7 +296,7 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center justify-end space-x-3 border-t border-slate-800 pt-4">
+            <div className="flex items-center justify-end space-x-3 border-t border-line pt-4">
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
@@ -307,7 +307,7 @@ export const CourseTaskManagerView: React.FC<CourseTaskManagerViewProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-600/20"
+                className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md "
               >
                 Create Task
               </button>

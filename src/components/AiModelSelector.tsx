@@ -96,7 +96,7 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
       <div className="relative inline-block text-left">
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center space-x-2 bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 px-3 py-1.5 rounded-xl text-xs text-slate-200 transition-all shadow-sm"
+          className="flex items-center space-x-2 bg-slate-800/90 hover:bg-slate-800 border border-line px-3 py-1.5 rounded-xl text-xs text-slate-200 transition-all shadow-sm"
         >
           <span className="text-sm">{currentOption.icon}</span>
           <span className="font-bold text-white">{currentOption.name}</span>
@@ -113,8 +113,8 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
         </button>
 
         {isOpen && (
-          <div className="absolute right-0 mt-2 w-80 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-2 z-50 space-y-1">
-            <div className="px-3 py-2 border-b border-slate-800">
+          <div className="absolute right-0 mt-2 w-80 bg-slate-900 border border-line rounded-2xl shadow-2xl p-2 z-50 space-y-1">
+            <div className="px-3 py-2 border-b border-line">
               <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">
                 Select Active AI Engine & Model Tier
               </span>
@@ -162,8 +162,8 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
   }
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+    <div className="bg-slate-900/90 border border-line rounded-2xl p-4 shadow-xl space-y-3">
+      <div className="flex items-center justify-between border-b border-line pb-3">
         <div className="flex items-center space-x-2">
           <Cpu className="w-4 h-4 text-indigo-400" />
           <h3 className="text-xs font-bold text-white uppercase tracking-wider">
@@ -190,8 +190,8 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
               }
               className={`cursor-pointer rounded-xl p-3.5 border transition-all flex flex-col justify-between space-y-2.5 ${
                 isSelected
-                  ? 'bg-gradient-to-br from-indigo-950/80 to-slate-900 border-indigo-500 ring-2 ring-indigo-500/30 shadow-lg'
-                  : 'bg-slate-800/50 border-slate-700/60 hover:bg-slate-800 hover:border-slate-700'
+                  ? 'bg-active border-indigo-500 ring-2 ring-indigo-500/30 shadow-lg'
+                  : 'bg-slate-800/50 border-line hover:bg-slate-800 hover:border-line'
               }`}
             >
               <div className="space-y-1">
@@ -212,7 +212,7 @@ export const AiModelSelector: React.FC<AiModelSelectorProps> = ({
                 <p className="text-[11px] text-slate-300 leading-relaxed">{opt.description}</p>
               </div>
 
-              <div className="pt-2 border-t border-slate-700/50 flex items-center justify-between">
+              <div className="pt-2 border-t border-line flex items-center justify-between">
                 <span className="text-[10px] font-semibold text-indigo-300 flex items-center space-x-1">
                   {opt.tier === 'light' ? (
                     <Calendar className="w-3 h-3 text-emerald-400" />

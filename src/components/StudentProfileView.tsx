@@ -23,9 +23,9 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-slate-900 border border-line rounded-2xl p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center space-x-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-indigo-500/20">
+          <div className="w-14 h-14 rounded-2xl bg-active flex items-center justify-center text-white font-black text-xl shadow-lg ">
             AV
           </div>
           <div>
@@ -39,7 +39,7 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center space-x-3 bg-slate-800/80 border border-slate-700/80 px-4 py-2.5 rounded-xl text-xs text-slate-300">
+        <div className="flex items-center space-x-3 bg-slate-800/80 border border-line px-4 py-2.5 rounded-xl text-xs text-slate-300">
           <Award className="w-4 h-4 text-amber-400" />
           <span>Student Profile ID: {student.id}</span>
         </div>
@@ -47,8 +47,8 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Protected Recovery Windows Settings */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-          <div className="flex items-center space-x-2 border-b border-slate-800 pb-3">
+        <div className="bg-slate-900 border border-line rounded-2xl p-6 shadow-xl space-y-4">
+          <div className="flex items-center space-x-2 border-b border-line pb-3">
             <ShieldCheck className="w-5 h-5 text-emerald-400" />
             <h2 className="text-base font-bold text-white">Protected Recovery Windows</h2>
           </div>
@@ -57,7 +57,7 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
             {student.protectedRecoveryWindows.map((pw) => (
               <div
                 key={pw.id}
-                className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 flex items-center justify-between"
+                className="bg-slate-800/60 border border-line rounded-xl p-4 flex items-center justify-between"
               >
                 <div>
                   <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider block">
@@ -74,8 +74,8 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
         </div>
 
         {/* Historical Duration Bias Factors */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-          <div className="flex items-center space-x-2 border-b border-slate-800 pb-3">
+        <div className="bg-slate-900 border border-line rounded-2xl p-6 shadow-xl space-y-4">
+          <div className="flex items-center space-x-2 border-b border-line pb-3">
             <TrendingUp className="w-5 h-5 text-purple-400" />
             <h2 className="text-base font-bold text-white">Duration Delay Bias Multipliers</h2>
           </div>
@@ -84,7 +84,7 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
             {student.durationBiasFactors.map((db, i) => (
               <div
                 key={i}
-                className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 flex items-center justify-between"
+                className="bg-slate-800/60 border border-line rounded-xl p-4 flex items-center justify-between"
               >
                 <div>
                   <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
@@ -104,8 +104,8 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
       </div>
 
       {/* Model Adaptation Logs Audit Trail */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+      <div className="bg-slate-900 border border-line rounded-2xl p-6 shadow-xl space-y-4">
+        <div className="flex items-center justify-between border-b border-line pb-3">
           <div className="flex items-center space-x-2">
             <Activity className="w-5 h-5 text-indigo-400" />
             <h2 className="text-base font-bold text-white">
@@ -121,7 +121,7 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
           {adaptationLogs.map((log) => (
             <div
               key={log.id}
-              className="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4 flex items-start space-x-3"
+              className="bg-slate-800/80 border border-line rounded-xl p-4 flex items-start space-x-3"
             >
               <div className="p-2 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 mt-0.5">
                 <Sparkles className="w-4 h-4 text-indigo-400" />

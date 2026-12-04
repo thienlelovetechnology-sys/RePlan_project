@@ -1,5 +1,5 @@
 export type Source = { role: 'assignment' | 'solution'; page: number | null; quote: string };
-export type GuideStep = { title: string; goal: string; cue: string; example: string; source: Source };
+export type GuideStep = { title: string; goal: string; cue: string; example: string; source: Source | null };
 export type DefenseQuestion = { question: string; expected: string; source: Source };
 export type DefensePlan = { topic: string; steps: GuideStep[]; questions: DefenseQuestion[]; notes: string };
 export type Feedback = { summary: string; presentation: string; answers: { status: 'supported' | 'partial' | 'unclear' | 'insufficient'; feedback: string }[]; review: string[] };

@@ -1,7 +1,15 @@
-# Defense Lab
+﻿# Defense Lab
 
-Use the workspace tokens. Indicate the current stage in a four-step progress list. At narrow widths, let the list wrap and place the rehearsal or question controls in a single column.
+Use the [global RePlan design system](../MASTER.md) for colors, type, theme, and shell.
 
-Keep the outline visible beside the rehearsal editor when the viewport has room. Give the practice prompt, source, notes, timer, and voice tools separate roles. Preserve the typed alternative. Announce active recording and dictation without announcing the timer every second.
+- Keep sources, presentation, and examiner visible side by side when space permits. Keep the presentation pane widest. Provide collapsible side panes and single-pane navigation on mobile.
+- Keep the current phase and progress visible. Move focus to the active question or practice part when the user advances.
+- Keep goals, cue, sample and evidence close to the current transcript. Keep text entry, local playback, and browser dictation available as separate tools.
+- Keep document and speech errors next to the flow. Identify PDF excerpts as model-extracted and link to the original. Show the existing batch evaluation after submission.
 
-Move keyboard focus to the new prompt when the user advances. Mark answered questions with accessible labels. In the results view, distinguish demo self-review from AI feedback and retain access to the original evidence and answer review.
+## Assignment Defense
+
+- Keep Files, Analysis, Present, Defense, Report and Review visible in the step indicator. Generated questions follow the presentation, and follow-ups happen after submitting a response.
+- Validate PDF citations against the text extracted from the claimed page. Explain unavailable evidence for scans and formulas without an adequate text layer. Gemini checks question relevance and whether the excerpt supports the answer. That check is probabilistic.
+- Show a text score beside each bar and use N/A where evidence or timing is missing. The report is formative feedback. Place retry actions and confirmed scheduling in Review.
+- Save the report and written exchanges locally. Group comparisons by the assignment file's content hash. Keep recordings and original files out of saved history.

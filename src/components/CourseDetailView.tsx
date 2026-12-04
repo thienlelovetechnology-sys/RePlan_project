@@ -1,3 +1,5 @@
+import { Flashcards } from '../study/Flashcards';
+import { QuickNotes } from '../study/QuickNotes';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Brain,
@@ -65,14 +67,14 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
     : 0;
 
   return (
-    <div className="space-y-6 animate-fade-in max-w-6xl mx-auto">
+    <div className="course-detail-workspace space-y-6 animate-fade-in max-w-6xl mx-auto">
       {/* Header & Navigation Bar */}
       <div className="replan-panel p-4 sm:p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-line pb-4">
           <div className="flex items-center space-x-3">
             <button
               onClick={onBackToLibrary}
-              className="focus-ring p-2.5 rounded-2xl bg-slate-950 border border-slate-800 text-slate-400 hover:text-white transition"
+              className="focus-ring p-2.5 rounded-2xl bg-slate-950 border border-line text-slate-400 hover:text-white transition"
               title="Back to course library"
               aria-label="Back to course list"
             >
@@ -85,7 +87,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center space-x-2 text-xs font-bold text-slate-400 bg-slate-950 border border-slate-800 px-3.5 py-2 rounded-2xl">
+          <div className="flex items-center space-x-2 text-xs font-bold text-slate-400 bg-slate-950 border border-line px-3.5 py-2 rounded-2xl">
             <span>Course progress:</span>
             <span className="text-emerald-400 font-mono font-black">
               {courseProgress}%
@@ -122,6 +124,8 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
           </button>
         </div>
       </div>
+
+      <div key={course.id}><QuickNotes courseId={course.id} /><Flashcards courseId={course.id} /></div>
 
       {/* TAB CONTENTS */}
       {activeTab === 'MAP' && (

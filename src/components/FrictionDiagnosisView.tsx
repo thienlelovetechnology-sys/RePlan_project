@@ -96,7 +96,7 @@ export const FrictionDiagnosisView: React.FC<FrictionDiagnosisViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-purple-950/40 to-slate-900 border border-purple-900/40 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+      <div className="bg-active border border-purple-900/40 rounded-2xl p-6 shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="space-y-2">
             <div className="flex items-center space-x-2">
@@ -116,7 +116,7 @@ export const FrictionDiagnosisView: React.FC<FrictionDiagnosisViewProps> = ({
 
           <button
             onClick={onLaunchRecovery}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-extrabold flex items-center space-x-2 shadow-lg shadow-indigo-600/30 transition-all whitespace-nowrap"
+            className="px-5 py-2.5 rounded-xl bg-active hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-extrabold flex items-center space-x-2 shadow-lg transition-all whitespace-nowrap"
           >
             <Sparkles className="w-4 h-4 text-amber-300" />
             <span>Simulate Recovery Plan</span>
@@ -133,7 +133,7 @@ export const FrictionDiagnosisView: React.FC<FrictionDiagnosisViewProps> = ({
 
       {/* Input Reflection Box */}
 
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+      <div className="bg-slate-900 border border-line rounded-2xl p-6 shadow-xl space-y-4">
         <div className="flex items-center space-x-2 text-white font-bold text-sm">
           <MessageSquare className="w-4 h-4 text-indigo-400" />
           <span>Student Reflection Input</span>
@@ -144,7 +144,7 @@ export const FrictionDiagnosisView: React.FC<FrictionDiagnosisViewProps> = ({
           onChange={(e) => setReflectionText(e.target.value)}
           rows={3}
           placeholder="What is feeling difficult or overwhelming right now?"
-          className="w-full bg-slate-800/80 border border-slate-700/80 rounded-xl p-4 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-500 resize-none"
+          className="w-full bg-slate-800/80 border border-line rounded-xl p-4 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder-slate-500 resize-none"
         />
 
         <div className="flex items-center justify-between pt-2">
@@ -155,7 +155,7 @@ export const FrictionDiagnosisView: React.FC<FrictionDiagnosisViewProps> = ({
           <button
             onClick={handleAnalyzeFriction}
             disabled={loading || !reflectionText.trim()}
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center space-x-2 shadow-md shadow-indigo-600/20 transition-all disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center space-x-2 shadow-md transition-all disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -176,8 +176,8 @@ export const FrictionDiagnosisView: React.FC<FrictionDiagnosisViewProps> = ({
       {assessment && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Column 1: Evidence (Observed vs Reported) */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
-            <h3 className="text-sm font-bold text-white flex items-center space-x-2 border-b border-slate-800 pb-3">
+          <div className="bg-slate-900 border border-line rounded-2xl p-6 space-y-6">
+            <h3 className="text-sm font-bold text-white flex items-center space-x-2 border-b border-line pb-3">
               <FileText className="w-4 h-4 text-sky-400" />
               <span>Evidence Baseline</span>
             </h3>
@@ -187,7 +187,7 @@ export const FrictionDiagnosisView: React.FC<FrictionDiagnosisViewProps> = ({
               <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                 Student Reported Evidence
               </span>
-              <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3 text-xs text-slate-200 italic">
+              <div className="bg-slate-800/60 border border-line rounded-xl p-3 text-xs text-slate-200 italic">
                 "{assessment.studentReportedEvidence[0] || reflectionText}"
               </div>
             </div>
@@ -201,7 +201,7 @@ export const FrictionDiagnosisView: React.FC<FrictionDiagnosisViewProps> = ({
                 {assessment.observedEvidence.map((ev, i) => (
                   <li
                     key={i}
-                    className="text-xs text-slate-300 bg-slate-800/40 border border-slate-700/40 rounded-lg p-2.5 flex items-start space-x-2"
+                    className="text-xs text-slate-300 bg-slate-800/40 border border-line rounded-lg p-2.5 flex items-start space-x-2"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-sky-400 mt-1.5 flex-shrink-0" />
                     <span>{ev}</span>
@@ -212,8 +212,8 @@ export const FrictionDiagnosisView: React.FC<FrictionDiagnosisViewProps> = ({
           </div>
 
           {/* Column 2: AI Hypotheses & Confidence Meter */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6 lg:col-span-2">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="bg-slate-900 border border-line rounded-2xl p-6 space-y-6 lg:col-span-2">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 className="text-sm font-bold text-white flex items-center space-x-2">
                 <BarChart2 className="w-4 h-4 text-purple-400" />
                 <span>AI Diagnosed Hypotheses (Non-Clinical Taxonomy)</span>
@@ -227,7 +227,7 @@ export const FrictionDiagnosisView: React.FC<FrictionDiagnosisViewProps> = ({
               {assessment.hypotheses.map((hypo, idx) => (
                 <div
                   key={idx}
-                  className="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4 space-y-3"
+                  className="bg-slate-800/80 border border-line rounded-xl p-4 space-y-3"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
@@ -247,7 +247,7 @@ export const FrictionDiagnosisView: React.FC<FrictionDiagnosisViewProps> = ({
                   {/* Confidence Progress Bar */}
                   <div className="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden">
                     <div
-                      className="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-500"
+                      className="bg-active h-full rounded-full transition-all duration-500"
                       style={{ width: `${Math.round(hypo.confidence * 100)}%` }}
                     />
                   </div>
@@ -259,7 +259,7 @@ export const FrictionDiagnosisView: React.FC<FrictionDiagnosisViewProps> = ({
 
             {/* Unknowns & Recommendations */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              <div className="bg-slate-800/40 border border-slate-700/60 rounded-xl p-4 space-y-2">
+              <div className="bg-slate-800/40 border border-line rounded-xl p-4 space-y-2">
                 <span className="text-xs font-bold text-amber-400 flex items-center space-x-1.5">
                   <HelpCircle className="w-4 h-4" />
                   <span>Unknowns / Clarification</span>

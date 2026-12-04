@@ -1,0 +1,100 @@
+﻿import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { join } from 'node:path';
+import { once } from 'node:events';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { build } from 'esbuild';
+
+async function listen(listener) {
+  const server = createServer(listener);
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  return { server, url: `http://127.0.0.1:${server.address().port}` };
+}
+
+const data = new Map();
+const redis = await listen(async (req, res) => {
+  let body = '';
+  for await (const chunk of req) body += chunk;
+  const [command, key, ...args] = JSON.parse(body);
+  let result;
+  if (command === 'GET') result = data.get(key) ?? null;
+  else if (command === 'SET') {
+    const [value, condition] = args;
+    result = condition === 'NX' && data.has(key) ? null : 'OK';
+    if (result) data.set(key, value);
+  } else if (command === 'EVAL' && key.includes("redis.call('INCR'")) {
+    const [count, ...rest] = args;
+    const keys = rest.slice(0, count);
+    const limits = rest.slice(count);
+    const allowed = keys.every((name, i) => (data.get(name) ?? 0) < limits[2*i]);
+    if (allowed) keys.forEach(name => data.set(name, (data.get(name) ?? 0) + 1));
+    result = Number(allowed);
+  } else if (command === 'EVAL') {
+    const [, lock, state, token, update] = args;
+    result = Number(data.get(lock) === token);
+    if (result) {
+      if (update) data.set(state, update);
+      data.delete(lock);
+    }
+  } else throw new Error('Unexpected Redis command');
+  res.end(JSON.stringify({ result }));
+});
+
+const scratch = join(process.cwd(), 'tmp');
+await mkdir(scratch, { recursive: true });
+const folder = await mkdtemp(join(scratch, 'hosted-'));
+const password = 'test-owner-password-not-a-secret';
+Object.assign(process.env, {
+  VERCEL_ENV: 'preview', REPLAN_OWNER_PASSWORD: password,
+  UPSTASH_REDIS_REST_URL: redis.url, UPSTASH_REDIS_REST_TOKEN: 'test',
+  GEMINI_API_KEY: '', API_KEY: '',
+});
+const require = createRequire(import.meta.url);
+const servers = [];
+try {
+  const bundle = join(folder, 'api.cjs');
+  await build({ entryPoints: ['api/[...path].ts'], outfile: bundle, bundle: true, platform: 'node', packages: 'external' });
+  async function newInstance() {
+    delete require.cache[require.resolve(bundle)];
+    const instance = await listen(require(bundle).default);
+    servers.push(instance.server);
+    return instance.url;
+  }
+  const a = await newInstance();
+  const b = await newInstance();
+  const headers = { authorization: 'Basic ' + Buffer.from('replan:' + password).toString('base64') };
+  const post = (url, route, value) => fetch(url + route, {
+    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(value),
+  });
+  assert.equal((await fetch(a + '/api/v1/state')).status, 401);
+  assert.equal((await fetch(a + '/api/v1/auth', { headers, redirect: 'manual' })).status, 303);
+  assert.equal((await fetch(a + '/api/v1/state', { headers: { ...headers, origin: 'https://other.example' } })).status, 403);
+  assert.equal((await fetch(a + '/api/v1/missing', { headers })).status, 404);
+  const schedule = '/api/v1/schedule';
+  for (const [instance, label] of [[a,'Hosted persistence A'], [b,'Hosted persistence B']]) {
+    assert.equal((await post(instance, schedule + '/add', { nodeTitle: label, plannedStart: new Date().toISOString(), plannedDurationMinutes: 20 })).status, 200);
+  }
+  const c = await newInstance();
+  const current = await (await fetch(c + schedule, { headers })).json();
+  assert.ok(current.schedule.some(item => item.nodeTitle === 'Hosted persistence A'));
+  assert.ok(current.schedule.some(item => item.nodeTitle === 'Hosted persistence B'));
+  const file = await post(c, '/api/v1/knowledge/workspace/upload', { name: 'hosted.txt', mime: 'text/plain', content: 'Hosted fixture text.' });
+  assert.equal(file.status, 201);
+  assert.deepEqual((await file.json()).pages, ['Hosted fixture text.']);
+  const bytes = Buffer.alloc(4 * 1024 * 1024, 32);
+  bytes.write('%PDF-1.4\n');
+  const document = { name: 'request-size.pdf', mime: 'application/pdf', content: bytes.toString('base64') };
+  const defense = '/api/v1/defense/assignment/analyze';
+  const large = await post(c, defense, { assignment: document, solution: document, options: { style: 'standard', level: 2 } });
+  assert.equal(large.status, 503, 'The 10.67 MiB JSON must reach the missing-Gemini check');
+  assert.match(JSON.stringify(await large.json()), /GEMINI|Gemini/);
+  for (let i = 0; i < 12; i++) {
+    assert.equal((await post(c, defense, {})).status, i === 11 ? 429 : 400);
+  }
+  console.log('Hosted API passed authentication, cross-origin rejection, 404, persistence across instances, upload and distributed AI quota.');
+} finally {
+  for (const s of [...servers, redis.server]) await new Promise(resolve => s.close(resolve));
+  await rm(folder, { recursive: true, force: true });
+}

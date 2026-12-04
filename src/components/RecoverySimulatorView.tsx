@@ -67,7 +67,7 @@ export const RecoverySimulatorView: React.FC<RecoverySimulatorViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Banner Header */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950/50 to-slate-900 border border-indigo-900/40 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+      <div className="bg-active border border-indigo-900/40 rounded-2xl p-6 shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="space-y-2">
             <div className="flex items-center space-x-2">
@@ -105,11 +105,11 @@ export const RecoverySimulatorView: React.FC<RecoverySimulatorViewProps> = ({
               className={`cursor-pointer rounded-2xl p-5 border transition-all relative flex flex-col justify-between ${
                 isSelected
                   ? 'bg-slate-900 border-indigo-500 ring-2 ring-indigo-500/40 shadow-xl'
-                  : 'bg-slate-900/60 border-slate-800 hover:border-slate-700 hover:bg-slate-900'
+                  : 'bg-slate-900/60 border-line hover:border-line hover:bg-slate-900'
               }`}
             >
               {sim.isRecommended && (
-                <span className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-[10px] uppercase tracking-wider shadow-md">
+                <span className="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-active text-slate-950 font-black text-[10px] uppercase tracking-wider shadow-md">
                   ★ RECOMMENDED
                 </span>
               )}
@@ -129,7 +129,7 @@ export const RecoverySimulatorView: React.FC<RecoverySimulatorViewProps> = ({
               </div>
 
               {/* Metrics Grid */}
-              <div className="mt-4 pt-4 border-t border-slate-800 grid grid-cols-2 gap-2 text-xs">
+              <div className="mt-4 pt-4 border-t border-line grid grid-cols-2 gap-2 text-xs">
                 <div className="bg-slate-800/60 p-2 rounded-lg">
                   <span className="text-[10px] text-slate-400 block font-semibold">Deadline Risk</span>
                   <span
@@ -172,8 +172,8 @@ export const RecoverySimulatorView: React.FC<RecoverySimulatorViewProps> = ({
       </div>
 
       {/* Plan Diff Selective Approval Checklist */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="bg-slate-900 border border-line rounded-2xl p-6 shadow-xl space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
           <div>
             <div className="flex items-center space-x-2">
               <Layers className="w-4 h-4 text-indigo-400" />
@@ -194,7 +194,7 @@ export const RecoverySimulatorView: React.FC<RecoverySimulatorViewProps> = ({
             <button
               onClick={handleApply}
               disabled={isApplying || approvedIds.length === 0}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-extrabold flex items-center space-x-2 shadow-lg shadow-emerald-600/30 transition-all disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-active hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-extrabold flex items-center space-x-2 shadow-lg transition-all disabled:opacity-50"
             >
               {isApplying ? (
                 <>
@@ -221,8 +221,8 @@ export const RecoverySimulatorView: React.FC<RecoverySimulatorViewProps> = ({
                 onClick={() => toggleApproval(change.id)}
                 className={`cursor-pointer rounded-xl p-4 border transition-all flex items-start space-x-4 ${
                   isApproved
-                    ? 'bg-slate-800/90 border-slate-700 shadow-md'
-                    : 'bg-slate-800/30 border-slate-800 opacity-60'
+                    ? 'bg-slate-800/90 border-line shadow-md'
+                    : 'bg-slate-800/30 border-line opacity-60'
                 }`}
               >
                 {/* Checkbox Icon */}
@@ -267,7 +267,7 @@ export const RecoverySimulatorView: React.FC<RecoverySimulatorViewProps> = ({
 
                   {/* Original vs New Time Slot */}
                   {(change.originalTime || change.newTime) && (
-                    <div className="flex flex-wrap items-center space-x-2 text-xs bg-slate-900/60 p-2 rounded-lg border border-slate-700/60 text-slate-300">
+                    <div className="flex flex-wrap items-center space-x-2 text-xs bg-slate-900/60 p-2 rounded-lg border border-line text-slate-300">
                       {change.originalTime && (
                         <span className="line-through text-slate-500">
                           Was: {change.originalTime}
@@ -302,7 +302,7 @@ export const RecoverySimulatorView: React.FC<RecoverySimulatorViewProps> = ({
 
         {/* Bottom CTA to View Calendar */}
         {appliedSuccess && (
-          <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
+          <div className="pt-4 border-t border-line flex items-center justify-between">
             <div className="flex items-center space-x-2 text-xs text-emerald-300">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
               <span>Your study schedule is now updated with resilient timeblocks.</span>

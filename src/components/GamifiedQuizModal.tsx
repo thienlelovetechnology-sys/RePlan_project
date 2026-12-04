@@ -105,10 +105,10 @@ export const GamifiedQuizModal: React.FC<GamifiedQuizModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 animate-fade-in">
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="quiz-title" className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/55 p-4 animate-fade-in">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="quiz-title" className="bg-slate-900 border border-line rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="p-6 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+        <div className="p-6 border-b border-line flex items-center justify-between bg-slate-950/60">
           <div className="space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
               CHECKPOINT · {node.title}
@@ -151,7 +151,7 @@ export const GamifiedQuizModal: React.FC<GamifiedQuizModalProps> = ({
                   const isSelected = selectedOption === opt;
                   const isCorrectAnswer = opt === currentQ.correctAnswer;
 
-                  let btnStyle = 'bg-slate-950 border-slate-800 text-slate-200 hover:border-slate-700';
+                  let btnStyle = 'bg-slate-950 border-line text-slate-200 hover:border-line';
                   if (showExplanation) {
                     if (isCorrectAnswer) {
                       btnStyle = 'bg-emerald-950/80 border-emerald-500 text-emerald-200';
@@ -243,7 +243,7 @@ export const GamifiedQuizModal: React.FC<GamifiedQuizModalProps> = ({
                 </p>
               </div>
 
-              <div className="p-4 bg-slate-950 border border-slate-800 rounded-2xl max-w-md mx-auto text-xs text-slate-300 text-left space-y-1">
+              <div className="p-4 bg-slate-950 border border-line rounded-2xl max-w-md mx-auto text-xs text-slate-300 text-left space-y-1">
                 <div className="font-bold text-white">Neuron status:</div>
                 <p>
                   {passed
