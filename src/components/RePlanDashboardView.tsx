@@ -192,7 +192,7 @@ export const RePlanDashboardView: React.FC<RePlanDashboardViewProps> = ({ studen
               'Courses: Bản đồ Neuron kiến thức',
               'Knowledge Hub: Sổ tay 3 cột (Dữ liệu · Chat · Studio)',
               'Defense Lab: Tập trình bày & phản biện',
-              'Lab: 96 mô phỏng trực quan (8 môn STEM)',
+              'Lab: 144 mô phỏng 12 môn STEM (So sánh A/B · Quét X→Y · Đồ thị & Quiz)',
             ]}
             align="right"
             label="Hướng dẫn các mục trên RePlan"

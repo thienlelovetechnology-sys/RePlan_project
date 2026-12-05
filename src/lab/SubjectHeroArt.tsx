@@ -154,6 +154,96 @@ export const SubjectHeroArt: React.FC<SubjectHeroArtProps> = ({ subject }) => {
             <text x="164" y="96" fill={accent} fontSize="11.5" fontWeight="700" fontFamily="monospace">PID · RC · ΔP</text>
           </g>
         );
+      case 'quantum':
+        return (
+          <g>
+            <circle cx="76" cy="56" r="32" fill="none" stroke="rgba(96,165,250,0.45)" strokeWidth="1.6" />
+            <ellipse cx="76" cy="56" rx="32" ry="11" fill="none" stroke="#60A5FA" strokeWidth="1.3" strokeDasharray="3 3" />
+            <line x1="76" y1="56" x2="98" y2="30" stroke="#FBBF24" strokeWidth="2.4" />
+            <circle cx="98" cy="30" r="4.5" fill="#FBBF24" />
+            <path d="M130 56 Q 152 14, 174 56 T 218 56 T 262 56" fill="none" stroke="#38BDF8" strokeWidth="2.6" />
+            <path d="M130 56 Q 152 94, 174 56 T 218 56 T 262 56" fill="none" stroke="#F472B6" strokeWidth="1.8" opacity="0.8" />
+            <text x="16" y="100" fill="#93C5FD" fontSize="11.5" fontWeight="700" fontFamily="monospace">ψ(x) · |0⟩+|1⟩ · ħω</text>
+          </g>
+        );
+      case 'finance':
+        return (
+          <g>
+            <line x1="28" y1="24" x2="108" y2="86" stroke="#2563EB" strokeWidth="2.2" />
+            <line x1="28" y1="86" x2="108" y2="24" stroke={accent} strokeWidth="2.2" />
+            <circle cx="68" cy="55" r="5" fill="#D97706" />
+            {[16, 24, 34, 48, 66].map((h, i) => (
+              <rect
+                key={i}
+                x={136 + i * 22}
+                y={88 - h}
+                width="14"
+                height={h}
+                rx="3"
+                fill={i === 4 ? accent : soft}
+                stroke={accent}
+                strokeWidth="1.4"
+              />
+            ))}
+            <text x="16" y="102" fill={accent} fontSize="11.5" fontWeight="700" fontFamily="monospace">P–Q · Gini · CLT</text>
+          </g>
+        );
+      case 'ai':
+        return (
+          <g>
+            {[36, 62, 88].map((y1) =>
+              [28, 56, 84].map((y2) => (
+                <line key={`${y1}-${y2}`} x1="38" y1={y1} x2="102" y2={y2} stroke={line} strokeWidth="1.4" />
+              ))
+            )}
+            {[28, 56, 84].map((y2) => (
+              <line key={y2} x1="102" y1={y2} x2="156" y2="56" stroke={accent} strokeWidth="1.8" opacity="0.8" />
+            ))}
+            {[36, 62, 88].map((y) => (
+              <circle key={y} cx="38" cy={y} r="6.5" fill="#2563EB" />
+            ))}
+            {[28, 56, 84].map((y) => (
+              <circle key={y} cx="102" cy={y} r="7.5" fill={soft} stroke={accent} strokeWidth="2" />
+            ))}
+            <circle cx="156" cy="56" r="9" fill={accent} />
+            {[0, 1, 2].map((r) =>
+              [0, 1, 2].map((c) => (
+                <rect
+                  key={`${r}-${c}`}
+                  x={186 + c * 22}
+                  y={26 + r * 20}
+                  width="18"
+                  height="16"
+                  rx="3"
+                  fill={accent}
+                  opacity={r === c ? 0.9 : 0.22}
+                />
+              ))
+            )}
+            <text x="16" y="104" fill={accent} fontSize="11.5" fontWeight="700" fontFamily="monospace">QKᵀ · ∂L/∂w · ReLU</text>
+          </g>
+        );
+      case 'biomed':
+        return (
+          <g>
+            <circle cx="64" cy="54" r="30" fill={soft} stroke={accent} strokeWidth="2.2" />
+            <ellipse cx="44" cy="54" rx="5.5" ry="15" fill="#0284C7" opacity="0.55" />
+            <line x1="16" y1="44" x2="44" y2="44" stroke="#D97706" strokeWidth="2" />
+            <line x1="44" y1="44" x2="92" y2="54" stroke="#D97706" strokeWidth="2" />
+            <line x1="16" y1="64" x2="44" y2="64" stroke="#D97706" strokeWidth="2" />
+            <line x1="44" y1="64" x2="92" y2="54" stroke="#D97706" strokeWidth="2" />
+            <circle cx="92" cy="54" r="4" fill="#059669" />
+            <rect x="134" y="34" width="44" height="44" fill="none" stroke={accent} strokeWidth="1.6" />
+            <rect x="150" y="22" width="44" height="44" fill="none" stroke={line} strokeWidth="1.4" />
+            {[
+              [134, 34], [178, 34], [134, 78], [178, 78], [156, 56], [194, 22], [194, 66],
+            ].map(([cx, cy], i) => (
+              <circle key={i} cx={cx} cy={cy} r={i === 4 ? 6.5 : 4.5} fill={i === 4 ? '#D97706' : accent} />
+            ))}
+            <path d="M214 78 Q 236 28, 260 54" fill="none" stroke="#E11D48" strokeWidth="2.4" />
+            <text x="16" y="104" fill={accent} fontSize="11.5" fontWeight="700" fontFamily="monospace">r⁴ · PCR 2ⁿ · P–N</text>
+          </g>
+        );
     }
   };
 

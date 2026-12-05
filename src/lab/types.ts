@@ -6,7 +6,36 @@ export type LabSubjectId =
   | 'probgeo'
   | 'astro'
   | 'cs'
-  | 'engineering';
+  | 'engineering'
+  | 'quantum'
+  | 'finance'
+  | 'ai'
+  | 'biomed';
+
+export type LabDomainId = 'all' | 'math' | 'physics' | 'bio' | 'tech';
+
+export interface CustomLabPreset {
+  id: string;
+  label: string;
+  values: LabParamValues;
+  createdAt: string;
+}
+
+export interface LabQuizQuestion {
+  prompt: string;
+  options: [string, string, string];
+  correctIndex: 0 | 1 | 2;
+  explanation: string;
+}
+
+export interface LabPathway {
+  id: string;
+  title: string;
+  badge: string;
+  summary: string;
+  accent: string;
+  labIds: string[];
+}
 
 export interface LabSubjectMeta {
   id: LabSubjectId;
@@ -17,6 +46,15 @@ export interface LabSubjectMeta {
   accentDark: string;
   symbols: string[];
   topics: string[];
+  domain: Exclude<LabDomainId, 'all'>;
+}
+
+export interface LabTrialRow {
+  id: string;
+  timestamp: string;
+  label: string;
+  params: Record<string, string>;
+  readouts: Array<{ label: string; value: string }>;
 }
 
 export interface LabRangeParamDef {

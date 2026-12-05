@@ -8,6 +8,10 @@ import { PROBGEO_LABS } from './probGeoLabs';
 import { ASTRO_LABS } from './astroLabs';
 import { CS_LABS } from './csLabs';
 import { ENGINEERING_LABS } from './engineeringLabs';
+import { QUANTUM_LABS } from './quantumLabs';
+import { FINANCE_LABS } from './financeLabs';
+import { AI_LABS } from './aiLabs';
+import { BIOMED_LABS } from './biomedLabs';
 
 export { LAB_SUBJECTS };
 
@@ -20,6 +24,10 @@ export const LABS_BY_SUBJECT: Record<LabSubjectId, LabDefinition[]> = {
   astro: ASTRO_LABS,
   cs: CS_LABS,
   engineering: ENGINEERING_LABS,
+  quantum: QUANTUM_LABS,
+  finance: FINANCE_LABS,
+  ai: AI_LABS,
+  biomed: BIOMED_LABS,
 };
 
 export const ALL_LABS: LabDefinition[] = [
@@ -31,6 +39,10 @@ export const ALL_LABS: LabDefinition[] = [
   ...ASTRO_LABS,
   ...CS_LABS,
   ...ENGINEERING_LABS,
+  ...QUANTUM_LABS,
+  ...FINANCE_LABS,
+  ...AI_LABS,
+  ...BIOMED_LABS,
 ];
 
 export function getLabById(id: string): LabDefinition | undefined {

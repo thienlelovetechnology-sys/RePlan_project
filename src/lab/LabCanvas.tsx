@@ -11,7 +11,10 @@ interface LabCanvasProps {
   playing: boolean;
   speed: number;
   resetSignal: number;
+  stepSignal?: number;
+  compact?: boolean;
   onReadouts: (readouts: LabReadout[]) => void;
+  onCanvasReady?: (canvas: HTMLCanvasElement | null) => void;
 }
 
 export const LabCanvas: React.FC<LabCanvasProps> = ({
@@ -22,7 +25,10 @@ export const LabCanvas: React.FC<LabCanvasProps> = ({
   playing,
   speed,
   resetSignal,
+  stepSignal = 0,
+  compact = false,
   onReadouts,
+  onCanvasReady,
 }) => {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -38,6 +44,7 @@ export const LabCanvas: React.FC<LabCanvasProps> = ({
 
   const simStateRef = useRef<Record<string, unknown>>({});
   const simTimeRef = useRef(0);
+  const pendingStepRef = useRef(false);
   const pointerRef = useRef<SimPointer>({
     x: 0,
     y: 0,
@@ -48,25 +55,38 @@ export const LabCanvas: React.FC<LabCanvasProps> = ({
     clicked: false,
   });
 
+  // Expose canvas ref for PNG snapshots
+  useEffect(() => {
+    onCanvasReady?.(canvasRef.current);
+    return () => onCanvasReady?.(null);
+  }, [onCanvasReady, lab.id]);
+
   // Reset sim state when switching lab or pressing Reset
   useEffect(() => {
     simStateRef.current = {};
     simTimeRef.current = 0;
   }, [lab.id, resetSignal]);
 
+  // Single-frame step forward when paused
+  useEffect(() => {
+    if (stepSignal > 0) {
+      pendingStepRef.current = true;
+    }
+  }, [stepSignal]);
+
   useEffect(() => {
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
     if (!wrap || !canvas) return;
 
-    let width = Math.max(320, wrap.clientWidth);
-    let height = Math.max(240, wrap.clientHeight);
+    let width = Math.max(280, wrap.clientWidth);
+    let height = Math.max(220, wrap.clientHeight);
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const resize = () => {
       if (!wrap || !canvas) return;
-      width = Math.max(280, wrap.clientWidth);
-      height = Math.max(240, wrap.clientHeight);
+      width = Math.max(240, wrap.clientWidth);
+      height = Math.max(200, wrap.clientHeight);
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -83,8 +103,16 @@ export const LabCanvas: React.FC<LabCanvasProps> = ({
     const frame = (now: number) => {
       const rawDt = (now - lastTs) / 1000;
       lastTs = now;
-      const dt = Math.min(Math.max(rawDt, 0), 0.05) * speedRef.current;
-      if (playingRef.current) {
+      let dt = Math.min(Math.max(rawDt, 0), 0.05) * speedRef.current;
+      let isAdvancing = playingRef.current;
+
+      if (!isAdvancing && pendingStepRef.current) {
+        pendingStepRef.current = false;
+        dt = 0.05 * speedRef.current;
+        isAdvancing = true;
+      }
+
+      if (isAdvancing) {
         simTimeRef.current += dt;
       }
 
@@ -104,7 +132,7 @@ export const LabCanvas: React.FC<LabCanvasProps> = ({
           height,
           time: simTimeRef.current,
           dt,
-          playing: playingRef.current,
+          playing: isAdvancing,
           params: paramsRef.current,
           palette,
           pointer: pointerRef.current,
@@ -142,7 +170,7 @@ export const LabCanvas: React.FC<LabCanvasProps> = ({
   };
 
   return (
-    <div ref={wrapRef} className="sl-canvas-wrap">
+    <div ref={wrapRef} className="sl-canvas-wrap" data-compact={compact ? 'true' : undefined}>
       <canvas
         ref={canvasRef}
         aria-label={`Mô phỏng tương tác: ${lab.title}`}

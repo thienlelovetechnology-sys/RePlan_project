@@ -7,6 +7,10 @@ import { renderProbGeoSim } from './probGeoSims';
 import { renderAstroSim } from './astroSims';
 import { renderCsSim } from './csSims';
 import { renderEngineeringSim } from './engineeringSims';
+import { renderQuantumSim } from './quantumSims';
+import { renderFinanceSim } from './financeSims';
+import { renderAiSim } from './aiSims';
+import { renderBiomedSim } from './biomedSims';
 
 export function runLabSimulation(
   subject: LabSubjectId,
@@ -30,6 +34,14 @@ export function runLabSimulation(
       return renderCsSim(labId, sim);
     case 'engineering':
       return renderEngineeringSim(labId, sim);
+    case 'quantum':
+      return renderQuantumSim(labId, sim);
+    case 'finance':
+      return renderFinanceSim(labId, sim);
+    case 'ai':
+      return renderAiSim(labId, sim);
+    case 'biomed':
+      return renderBiomedSim(labId, sim);
     default:
       return [];
   }
