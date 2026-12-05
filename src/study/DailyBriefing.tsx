@@ -1,9 +1,10 @@
 ﻿import React, { useState } from 'react';
+import { Sparkles } from 'lucide-react';
+import { CollapsibleCard } from '../components/ui/UiPrimitives';
 import { apiRequest, jsonRequest } from '../services/apiClient';
 import { LearningDebtItem, UnifiedScheduleItem } from '../types';
 import { isSameDay, parseScheduleDate } from '../utils/dateTime';
 import { DeadlineTask } from './Deadlines';
-import { studyButton } from './FocusTimer';
 import { createLocalStore } from './localStore';
 import { localDay, useStudyDate } from './StudyStats';
 
@@ -72,20 +73,41 @@ export function DailyBriefing({ schedule, deadlines, debt, available }: {
     }
   }
 
-  return <section aria-labelledby="briefing-heading" className="replan-panel space-y-2 p-4">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-lg font-bold text-white" id="briefing-heading">AI Daily Briefing</h2>
-      <button type="button" className={studyButton} disabled={busy || !available || !hasContext} onClick={() => void generate()}>
-        {busy ? 'Generating…' : displayed ? 'Regenerate' : 'Generate with Gemini'}
-      </button>
-    </div>
-    {!available && <p className="text-sm text-slate-300">Connect to RePlan to load your current study plan.</p>}
-    {available && !hasContext && <p className="text-sm text-slate-300">No study sessions today, upcoming deadlines, or open Learning Debt to summarize.</p>}
-    {available && displayed && <div className="mt-2 space-y-2 break-words text-sm text-slate-200" aria-live="polite">
-      <p>{displayed.summary}</p>
-      <ol className="list-decimal space-y-1 pl-5">{displayed.actions.map((action, index) => <li key={index}>{action}</li>)}</ol>
-    </div>}
-    {storageError && <p role="status" className="text-sm text-amber-200">This briefing could not be saved in the browser.</p>}
-    {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
-  </section>;
+  return (
+    <CollapsibleCard
+      title="AI Daily Briefing"
+      headingId="briefing-heading"
+      icon={<Sparkles size={16} />}
+      help="Tóm tắt ngắn việc học hôm nay, hạn nộp và bài tồn bằng Gemini."
+      defaultOpen={false}
+      storageKey="today-briefing"
+      headerAction={
+        <button
+          type="button"
+          className="replan-button"
+          data-size="sm"
+          disabled={busy || !available || !hasContext}
+          onClick={() => void generate()}
+        >
+          {busy ? 'Đang tạo…' : displayed ? 'Tạo lại' : 'Tạo tóm tắt'}
+        </button>
+      }
+    >
+      {!available && <p className="text-sm text-secondary">Chế độ Demo — kết nối server để tạo tóm tắt AI.</p>}
+      {available && !hasContext && <p className="text-sm text-secondary">Chưa có ca học hoặc hạn nộp hôm nay.</p>}
+      {available && !displayed && hasContext && !busy && (
+        <p className="text-sm text-secondary">Bấm &ldquo;Tạo tóm tắt&rdquo; để Gemini gợi ý thứ tự ưu tiên.</p>
+      )}
+      {available && displayed && (
+        <div className="space-y-2 break-words text-sm" aria-live="polite">
+          <p>{displayed.summary}</p>
+          <ol className="list-decimal space-y-1 pl-5 text-secondary">
+            {displayed.actions.map((action, index) => <li key={index}>{action}</li>)}
+          </ol>
+        </div>
+      )}
+      {storageError && <p role="status" className="mt-2 text-xs text-warning">Không lưu được vào bộ nhớ trình duyệt.</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-danger">{error}</p>}
+    </CollapsibleCard>
+  );
 }

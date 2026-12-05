@@ -1,15 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Plus,
-  BookOpen,
-  ChevronRight,
-} from 'lucide-react';
+import { BookOpen, CalendarDays, ChevronRight, Plus } from 'lucide-react';
 import { CourseItem, UnifiedScheduleItem } from '../types';
 import { CourseCreateWizardModal } from './CourseCreateWizardModal';
 import { MiniCourseGraphCover } from './MiniCourseGraphCover';
 import { buildNeuronMapModel } from './neuron/neuronMapModel';
 import { WeeklyCalendarStrip } from './schedule/WeeklyCalendarStrip';
-import { formatDay, formatTime, parseScheduleDate } from '../utils/dateTime';
+import { CollapsibleCard, HelpTip } from './ui/UiPrimitives';
 
 interface CourseLibraryViewProps {
   courses: CourseItem[];
@@ -41,110 +37,184 @@ export const CourseLibraryView: React.FC<CourseLibraryViewProps> = ({
     };
   }, [courses]);
 
-  // Helper to resolve human-readable current focus label
   const getCurrentFocusLabel = (course: CourseItem) => {
     if (course.status === 'COMPLETED' || (course.progress || 0) >= 1.0) {
-      return 'Course completed at 100%';
+      return 'Hoàn thành 100%';
     }
-
     if (course.nodes && course.nodes.length > 0) {
       const activeNode = course.nodes.find(
         (n) => n.id === course.currentNodeId || n.status === 'IN_PROGRESS'
       );
-      if (activeNode) {
-        return activeNode.title.replace(/^🎯\s*Mục tiêu:\s*/, '');
-      }
+      if (activeNode) return activeNode.title.replace(/^🎯\s*Mục tiêu:\s*/, '');
       const nextAvailable = course.nodes.find((n) => n.status === 'AVAILABLE');
-      if (nextAvailable) {
-        return nextAvailable.title;
-      }
+      if (nextAvailable) return nextAvailable.title;
     }
-
     return course.currentNodeId && !course.currentNodeId.startsWith('node-')
       ? course.currentNodeId
-      : 'No lesson selected';
+      : 'Chưa chọn bài';
   };
 
   return (
     <div className="course-workspace">
       <div className="page-heading">
-        <div className="flex items-center gap-3">
-          
-          <h1 className="text-2xl font-extrabold text-white sm:text-3xl">Courses</h1>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1>Courses</h1>
+          {!isLoading && courses.length > 0 && (
+            <span className="replan-badge font-semibold tabular-nums">
+              {collection.collected}/{collection.total} neurons · {collection.percent}%
+            </span>
+          )}
+          <HelpTip
+            title="Thư viện khóa học"
+            text="Mỗi khóa học chia nhỏ thành bản đồ Neuron kiến thức và lịch học tự động."
+          />
         </div>
 
-        {/* Primary Action Button */}
         <button
+          type="button"
           onClick={() => setIsWizardOpen(true)}
           title="Create a course"
           aria-label="Create a course"
-          className="liquid-primary focus-ring flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-sm transition"
+          data-variant="primary"
+          data-size="sm"
+          className="replan-button shrink-0"
         >
-          <Plus className="w-4 h-4" /> New course
+          <Plus size={16} aria-hidden="true" />
+          <span>New course</span>
         </button>
       </div>
 
-      {!isLoading && courses.length > 0 && (
-        <section className="replan-panel course-progress-summary" aria-label="Course progress">
-          <div><strong>{collection.collected}/{collection.total} neurons mastered</strong><p className="text-sm text-secondary">Across all courses</p></div>
-          <div><strong>{collection.percent}%</strong><progress className="replan-progress" max={100} value={collection.percent} aria-label="Overall course completion" /></div>
-        </section>
-      )}
-
       {isLoading ? (
-        <div className="space-y-2" aria-label="Loading courses">
-          {[1, 2, 3].map((item) => <div key={item} className="h-16 animate-pulse rounded bg-slate-900" />)}
+        <div className="grid gap-4 sm:grid-cols-2" aria-label="Loading courses">
+          {[1, 2, 3, 4].map((item) => (
+            <div key={item} className="h-44 animate-pulse rounded-xl bg-subtle" />
+          ))}
         </div>
       ) : courses.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-line bg-slate-900/50 p-10 text-center">
-          <BookOpen className="mx-auto h-10 w-10 text-indigo-300" />
-          <h2 className="mt-4 text-xl font-black text-white">No courses yet</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">Create your first course and RePlan will break the goal into manageable learning steps.</p>
-          <button onClick={() => setIsWizardOpen(true)} className="focus-ring mt-5 rounded-2xl bg-indigo-500 px-5 py-3 text-sm font-black text-white hover:bg-indigo-400">Create your first course</button>
+        <div className="replan-panel p-8 text-center">
+          <BookOpen className="mx-auto h-9 w-9 text-primary" aria-hidden="true" />
+          <h2 className="mt-3 text-lg font-semibold">Chưa có khóa học</h2>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-secondary">
+            Tạo khóa học đầu tiên để RePlan chia nhỏ mục tiêu thành lộ trình.
+          </p>
+          <button
+            type="button"
+            onClick={() => setIsWizardOpen(true)}
+            data-variant="primary"
+            className="replan-button mt-4"
+          >
+            Tạo khóa học mới
+          </button>
         </div>
-      ) : <ul className="course-register" aria-label="Course list">
-        {courses.map((c) => {
-          const mapModel = buildNeuronMapModel(c, c.nodes || []);
-          const progressPct = mapModel.totalCollectible > 0 ? Math.round((mapModel.collectedCount / mapModel.totalCollectible) * 100) : 0;
-          const isCompleted = mapModel.totalCollectible > 0 && mapModel.collectedCount === mapModel.totalCollectible;
-          const currentFocusText = getCurrentFocusLabel(c);
-          const nextDate = c.nextScheduleTime ? parseScheduleDate(c.nextScheduleTime) : null;
-          const nextSession = scheduleItems
-            .filter(item => item.courseId === c.id && (item.status === 'PLANNED' || item.status === 'RESCHEDULED'))
-            .map(item => ({ item, date: parseScheduleDate(item.plannedStart) }))
-            .filter(({ date }) => date && date.getTime() >= Date.now())
-            .sort((left, right) => left.date!.getTime() - right.date!.getTime())[0];
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Course list">
+          {courses.map((c) => {
+            const mapModel = buildNeuronMapModel(c, c.nodes || []);
+            const progressPct =
+              mapModel.totalCollectible > 0
+                ? Math.round((mapModel.collectedCount / mapModel.totalCollectible) * 100)
+                : 0;
+            const isCompleted =
+              mapModel.totalCollectible > 0 &&
+              mapModel.collectedCount === mapModel.totalCollectible;
+            const currentFocusText = getCurrentFocusLabel(c);
 
-          return (
-            <li key={c.id}>
-              <button onClick={() => onOpenCourse(c)} className="course-row focus-ring" style={{ borderInlineStartColor: c.color || 'var(--rp-primary)' }}>
-                <div className="course-row-main">
-                  <h2>{c.title}</h2>
-                  {c.desiredOutcome && <p>{c.desiredOutcome}</p>}
-                  <p><strong className="text-slate-200">Current focus</strong> · {currentFocusText}</p>
+            return (
+              <li key={c.id} className="min-w-0">
+                <div
+                  className="replan-panel group flex h-full flex-col overflow-hidden transition hover:border-control"
+                  style={{ borderTop: `3px solid ${c.color || 'var(--rp-primary)'}` }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onOpenCourse(c)}
+                    className="focus-ring flex flex-1 flex-col p-4 text-left"
+                  >
+                    <div className="mb-3 h-20 w-full overflow-hidden rounded-lg border border-line bg-canvas">
+                      <MiniCourseGraphCover course={c} />
+                    </div>
+
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="line-clamp-2 text-base font-semibold text-ink group-hover:text-primary">
+                        {c.title}
+                      </h2>
+                      <ChevronRight
+                        size={16}
+                        className="mt-0.5 shrink-0 text-secondary transition group-hover:translate-x-0.5 group-hover:text-primary"
+                        aria-hidden="true"
+                      />
+                    </div>
+
+                    <p className="mt-1.5 truncate text-xs text-secondary">
+                      <strong className="text-ink">Tiếp theo:</strong> {currentFocusText}
+                    </p>
+
+                    <div className="mt-auto pt-3">
+                      <div className="mb-1.5 flex items-center justify-between text-xs">
+                        <span
+                          className="replan-badge"
+                          data-tone={isCompleted ? 'success' : undefined}
+                        >
+                          {isCompleted
+                            ? 'Completed'
+                            : c.status === 'NOT_STARTED'
+                            ? 'Not started'
+                            : 'In progress'}
+                        </span>
+                        <span className="font-semibold tabular-nums text-ink">
+                          {progressPct}%
+                        </span>
+                      </div>
+                      <progress
+                        className="h-1.5 w-full"
+                        max={100}
+                        value={progressPct}
+                        aria-label={`Learning progress for ${c.title}`}
+                      />
+                    </div>
+                  </button>
+
+                  {c.desiredOutcome && (
+                    <div className="flex items-center justify-between border-t border-line bg-subtle px-4 py-1.5 text-xs text-secondary">
+                      <span>{c.targetDurationWeeks || 4} tuần</span>
+                      <HelpTip
+                        title="Mục tiêu khóa học"
+                        text={c.desiredOutcome}
+                        align="right"
+                        label={`Xem mục tiêu của ${c.title}`}
+                      />
+                    </div>
+                  )}
                 </div>
-                <div className="course-row-progress">
-                  <div className="flex flex-wrap justify-between gap-2">
-                    <span className="replan-badge" data-tone={isCompleted ? 'success' : undefined}>{isCompleted ? 'Completed' : c.status === 'NOT_STARTED' ? 'Not started' : 'In progress'}</span>
-                    <strong className="text-slate-100">{progressPct}%</strong>
-                  </div>
-                  <progress max={100} value={progressPct} aria-label={`Learning progress for ${c.title}`} />
-                  <p>{c.targetDurationWeeks || 4} weeks</p>
-                </div>
-                <div className="course-row-map"><MiniCourseGraphCover course={c} /></div>
-                <ChevronRight aria-hidden="true" size={17} />
-              </button>
-            </li>
-          );
-        })}
-      </ul>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
-      {!isLoading && courses.length > 0 && <section className="course-week" aria-labelledby="course-week-title">
-        <h2 id="course-week-title" className="workspace-label mb-2">This week</h2>
-        <WeeklyCalendarStrip items={scheduleItems} onOpenSchedule={onOpenSchedule} compact />
-      </section>}
+      {!isLoading && courses.length > 0 && (
+        <CollapsibleCard
+          title="This week"
+          headingId="course-week-title"
+          icon={<CalendarDays size={16} />}
+          help="Xem nhanh các ca học trong tuần này."
+          defaultOpen={false}
+          storageKey="courses-week"
+          headerAction={
+            <button
+              type="button"
+              onClick={onOpenSchedule}
+              className="replan-button"
+              data-size="sm"
+            >
+              Mở lịch đầy đủ
+            </button>
+          }
+        >
+          <WeeklyCalendarStrip items={scheduleItems} onOpenSchedule={onOpenSchedule} compact />
+        </CollapsibleCard>
+      )}
 
-      {/* Wizard Modal */}
       <CourseCreateWizardModal
         isOpen={isWizardOpen}
         onClose={() => setIsWizardOpen(false)}

@@ -46,6 +46,48 @@ export async function deleteSource(id: string) {
   });
 }
 
+export function sourceBelongsToNotebook(source: LocalSource, notebookId: string, includeLegacy: boolean): boolean {
+  const owners = source.notebookIds;
+  if (owners && owners.length > 0) return owners.includes(notebookId);
+  return includeLegacy;
+}
+
+export async function saveSourceForNotebook(item: LocalSource, notebookId: string): Promise<LocalSource> {
+  const all = await loadSources();
+  const existing = all.find(entry => entry.id === item.id);
+  const notebookIds = Array.from(new Set([...(existing?.notebookIds ?? []), ...(item.notebookIds ?? []), notebookId]));
+  const merged: LocalSource = {
+    ...(existing ?? item),
+    name: item.name || existing?.name || 'Tài liệu',
+    pages: item.pages.length ? item.pages : existing?.pages ?? [],
+    blob: item.blob ?? existing?.blob,
+    notebookIds,
+  };
+  await saveSource(merged);
+  return merged;
+}
+
+export async function removeSourceFromNotebook(item: LocalSource, notebookId: string): Promise<void> {
+  const remaining = (item.notebookIds ?? []).filter(id => id !== notebookId);
+  if (remaining.length === 0) {
+    await deleteSource(item.id);
+  } else {
+    await saveSource({ ...item, notebookIds: remaining });
+  }
+}
+
+export async function uploadTextSource(
+  title: string,
+  textContent: string,
+  signal: AbortSignal,
+  onProgress: (status: string) => void = () => {}
+): Promise<LocalSource> {
+  const cleanTitle = (title.trim() || 'Tài liệu văn bản').slice(0, 240);
+  const fileName = /\.txt$/i.test(cleanTitle) ? cleanTitle : `${cleanTitle}.txt`;
+  const file = new File([textContent], fileName, { type: 'text/plain' });
+  return uploadSource(file, signal, onProgress);
+}
+
 export async function uploadSource(file: File, signal: AbortSignal, onProgress: (status: string) => void): Promise<LocalSource> {
   if (file.size > 4 * 1024 * 1024) throw new Error('Tệp vượt quá 4 MB.');
   if (!file.size) throw new Error('Tệp rỗng.');

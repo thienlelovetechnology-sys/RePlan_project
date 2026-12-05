@@ -5,7 +5,6 @@ import {
   Brain,
   CalendarClock,
   Check,
-  CheckCircle2,
   Clock3,
   FileText,
   FlaskConical,
@@ -18,6 +17,7 @@ import {
   Target,
   Trophy,
 } from 'lucide-react';
+import { HelpTip } from './ui/UiPrimitives';
 import { CourseItem, NeuronEdge, NeuronNode } from '../types';
 import {
   buildNeuronMapModel,
@@ -82,21 +82,33 @@ export const NeuronGraphView: React.FC<NeuronGraphViewProps> = ({
 
   return (
     <div className="space-y-4">
-      <section className="overflow-hidden rounded-xl border border-line bg-surface ">
-        <div className="grid gap-5 p-5 lg:grid-cols-[1fr_auto] lg:items-center">
-          <div className="flex min-w-0 items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-amber-300/35 bg-amber-400/10 text-amber-300">
-              <Sparkles className="h-6 w-6" />
+      <section className="replan-panel p-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-active text-primary">
+              <Sparkles className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold tracking-wide text-indigo-200">Recommended next neuron</p>
-              <h2 className="mt-1 truncate text-lg font-black text-white">{getNeuronLabel(recommendation)}</h2>
-              <p className="mt-1 text-sm text-slate-400">
-                {recommendation.status === 'IN_PROGRESS'
-                  ? 'Continue the active lesson while the context is fresh.'
-                  : 'This is the closest available step on your learning path.'}
-              </p>
-              {formatScheduledStart(recommendation.scheduledStart) && <p className="mt-2 flex items-center gap-1.5 text-xs font-bold text-cyan-300"><CalendarClock className="h-3.5 w-3.5" />{formatScheduledStart(recommendation.scheduledStart)}</p>}
+              <div className="flex items-center gap-2">
+                <p className="text-xs font-semibold text-primary">Recommended next</p>
+                <HelpTip
+                  title="Gợi ý bài tiếp theo"
+                  text={
+                    recommendation.status === 'IN_PROGRESS'
+                      ? 'Tiếp tục bài đang học dở để giữ mạch kiến thức.'
+                      : 'Bước gần nhất hiện có trên lộ trình học của bạn.'
+                  }
+                />
+              </div>
+              <h2 className="mt-0.5 truncate text-base font-semibold text-ink sm:text-lg">
+                {getNeuronLabel(recommendation)}
+              </h2>
+              {formatScheduledStart(recommendation.scheduledStart) && (
+                <p className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-secondary">
+                  <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                  {formatScheduledStart(recommendation.scheduledStart)}
+                </p>
+              )}
             </div>
           </div>
           <button
@@ -106,28 +118,35 @@ export const NeuronGraphView: React.FC<NeuronGraphViewProps> = ({
               if (positioned) activateNode(recommendation, positioned.role);
             }}
             disabled={recommendation.id === model.center.node.id || recommendation.status === 'LOCKED'}
-            className="focus-ring inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-300 px-5 py-3 text-sm font-black text-slate-950 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-50"
+            data-variant="primary"
+            className="replan-button shrink-0"
           >
-            <Play className="h-4 w-4 fill-current" />
-            Study this neuron
+            <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+            <span>Study this neuron</span>
           </button>
         </div>
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="overflow-hidden rounded-xl border border-line bg-slate-950 ">
-          <header className="flex flex-col gap-4 border-b border-line px-5 py-4 md:flex-row md:items-center md:justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <Brain className="h-5 w-5 text-indigo-300" />
-                <h2 className="font-black text-white">Neuron map</h2>
-              </div>
-              <p className="mt-1 text-xs text-slate-400">Select a neuron to inspect its learning evidence and next action.</p>
-              <p className="mt-2 text-[11px] font-semibold text-cyan-300 sm:hidden">Overview mode · zoom in to read each branch</p>
+      <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_290px]">
+        <div className="replan-panel overflow-hidden">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+            <div className="flex items-center gap-2">
+              <Brain className="h-4 w-4 text-primary" aria-hidden="true" />
+              <h2 className="text-sm font-semibold text-ink">Neuron map</h2>
+              <HelpTip
+                title="Cách đọc bản đồ"
+                text="Chọn 1 điểm để xem chi tiết, nhấp đúp để mở bài."
+                items={[
+                  'Level 0: Kiến thức nền hỗ trợ',
+                  'Level 1: Bài học mở khóa Quiz Level 2',
+                  'Level 3: Kiểm tra tổng kết khóa học',
+                ]}
+                align="left"
+              />
             </div>
-            <div className="flex flex-wrap items-center gap-2" aria-label="Neuron status legend">
+            <div className="flex flex-wrap items-center gap-1.5" aria-label="Neuron status legend">
               {(['COMPLETED', 'IN_PROGRESS', 'AVAILABLE', 'FAILED', 'LOCKED'] as const).map((status) => (
-                <span key={status} className="flex items-center gap-1.5 rounded-full border border-line bg-slate-900 px-2 py-1 text-[10px] font-bold text-slate-300">
+                <span key={status} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-subtle px-2 py-0.5 text-[11px] font-medium text-secondary">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: neuronStatusMeta[status].color }} />
                   {neuronStatusMeta[status].label}
                 </span>
@@ -219,52 +238,87 @@ export const NeuronGraphView: React.FC<NeuronGraphViewProps> = ({
           </div>
         </div>
 
-        <aside className="space-y-4">
-          <div className="rounded-xl border border-amber-300/25 bg-active p-5">
+        <aside className="space-y-3">
+          <div className="replan-panel p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-amber-200">Course mastery</p>
-                <p className="mt-1 text-3xl font-black text-white">{model.collectedCount}<span className="text-base text-slate-500">/{model.totalCollectible}</span></p>
+                <div className="flex items-center gap-1.5">
+                  <p className="text-xs font-semibold text-secondary">Course mastery</p>
+                  <HelpTip
+                    title="Điểm thành thạo"
+                    text="Các ô xanh lá biểu thị bài học đã có kết quả hoàn thành."
+                  />
+                </div>
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-ink">
+                  {model.collectedCount}
+                  <span className="text-sm text-secondary">/{model.totalCollectible}</span>
+                </p>
               </div>
-              <Trophy className="h-8 w-8 text-amber-300" />
+              <Trophy className="h-7 w-7 text-warning" aria-hidden="true" />
             </div>
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-950">
-              <div className="h-full rounded-full bg-active" style={{ width: `${collectionPercent}%` }} />
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-subtle">
+              <div
+                className="h-full rounded-full"
+                style={{ width: `${collectionPercent}%`, backgroundColor: 'var(--rp-primary)' }}
+              />
             </div>
-            <p className="mt-3 text-xs leading-5 text-slate-400">Green neurons have verified completion evidence.</p>
           </div>
 
-          <div className="rounded-xl border border-line bg-slate-900 p-5">
-            <div className="flex items-start justify-between gap-3">
+          <div className="replan-panel p-4">
+            <div className="flex items-start justify-between gap-2">
               <div>
-                <span className="text-[11px] font-bold" style={{ color: neuronStatusMeta[selected.node.status].color }}>{roleLabel[selected.role]}</span>
-                <h3 className="mt-1 text-base font-black text-white">{getNeuronLabel(selected.node)}</h3>
+                <span className="text-[11px] font-semibold" style={{ color: neuronStatusMeta[selected.node.status].color }}>
+                  {roleLabel[selected.role]}
+                </span>
+                <h3 className="mt-0.5 text-base font-semibold text-ink">{getNeuronLabel(selected.node)}</h3>
               </div>
-              <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: neuronStatusMeta[selected.node.status].color }} />
+              <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: neuronStatusMeta[selected.node.status].color }} />
             </div>
-            <p className="mt-3 text-sm leading-6 text-slate-400">{selected.node.summaryText || 'Complete this neuron to expand your skill map.'}</p>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-300">
-              {selected.node.estimatedMinutes > 0 && <span className="flex items-center gap-1 rounded-full bg-slate-950 px-2.5 py-1"><Clock3 className="h-3 w-3" />{selected.node.estimatedMinutes} min</span>}
-              <span className="rounded-full bg-slate-950 px-2.5 py-1">{neuronStatusMeta[selected.node.status].label}</span>
+            <p className="mt-2 text-xs leading-relaxed text-secondary">
+              {selected.node.summaryText || 'Hoàn thành neuron này để mở khóa bước tiếp theo.'}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-1.5 text-xs text-secondary">
+              {selected.node.estimatedMinutes > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-subtle px-2 py-0.5">
+                  <Clock3 className="h-3 w-3" aria-hidden="true" />
+                  {selected.node.estimatedMinutes} min
+                </span>
+              )}
+              <span className="rounded-full bg-subtle px-2 py-0.5">
+                {neuronStatusMeta[selected.node.status].label}
+              </span>
             </div>
-            {formatScheduledStart(selected.node.scheduledStart) && <div className="mt-4 rounded-xl border border-cyan-400/20 bg-cyan-400/10 p-3 text-xs leading-5 text-cyan-100"><CalendarClock className="mr-1.5 inline h-4 w-4" />Scheduled: {formatScheduledStart(selected.node.scheduledStart)}</div>}
+            {formatScheduledStart(selected.node.scheduledStart) && (
+              <div className="mt-3 rounded-lg border border-line bg-subtle p-2.5 text-xs text-ink">
+                <CalendarClock className="mr-1.5 inline h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                {formatScheduledStart(selected.node.scheduledStart)}
+              </div>
+            )}
             {selected.role !== 'GOAL' && selected.role !== 'PHASE' && (
               <button
                 type="button"
                 onClick={() => activateNode(selected.node, selected.role)}
                 disabled={selected.node.status === 'LOCKED'}
-                className="focus-ring mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-500 px-4 py-3 text-sm font-black text-white hover:bg-indigo-400 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
+                data-variant="primary"
+                className="replan-button mt-4 w-full"
               >
-                {selected.node.status === 'LOCKED' ? <LockKeyhole className="h-4 w-4" /> : selected.role === 'CHECKPOINT' ? <FlaskConical className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current" />}
-                {selected.node.status === 'LOCKED' ? 'Complete the previous neuron' : selected.role === 'CHECKPOINT' ? 'Take the checkpoint' : 'Start learning'}
-                {selected.node.status !== 'LOCKED' && <ArrowRight className="h-4 w-4" />}
+                {selected.node.status === 'LOCKED' ? (
+                  <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+                ) : selected.role === 'CHECKPOINT' ? (
+                  <FlaskConical className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                )}
+                <span>
+                  {selected.node.status === 'LOCKED'
+                    ? 'Complete previous neuron'
+                    : selected.role === 'CHECKPOINT'
+                    ? 'Take checkpoint'
+                    : 'Start learning'}
+                </span>
+                {selected.node.status !== 'LOCKED' && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
               </button>
             )}
-          </div>
-
-          <div className="rounded-xl border border-emerald-400/20 bg-emerald-950/20 p-4 text-sm text-emerald-100">
-            <div className="flex items-center gap-2 font-bold"><CheckCircle2 className="h-4 w-4" /> How to read the map</div>
-            <p className="mt-2 text-xs leading-5 text-emerald-100/70">Level 0 supports a lesson. Level 1 lessons unlock a Level 2 cluster quiz. Completing every cluster unlocks the Level 3 final test.</p>
           </div>
         </aside>
       </section>

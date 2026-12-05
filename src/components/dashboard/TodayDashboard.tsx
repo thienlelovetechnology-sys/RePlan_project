@@ -1,10 +1,19 @@
+import React from 'react';
+import {
+  Activity,
+  CalendarDays,
+  ChevronRight,
+  Clock3,
+  Flame,
+  ListChecks,
+  ShieldCheck,
+} from 'lucide-react';
 import { useStudyStreak } from '../../study/streak';
 import { StudyStats } from '../../study/StudyStats';
-import React from 'react';
-import { CalendarDays, ChevronRight } from 'lucide-react';
 import { LearningDebtItem, StudentProfile, UnifiedScheduleItem } from '../../types';
 import { formatTime } from '../../utils/dateTime';
 import { useTodayDashboard } from '../../workflow/useTodayDashboard';
+import { CollapsibleCard } from '../ui/UiPrimitives';
 import { DebtSummary } from './DebtSummary';
 import { NextBestAction } from './NextBestAction';
 import { RiskSummary } from './RiskSummary';
@@ -25,46 +34,181 @@ interface TodayDashboardProps {
 }
 
 export const TodayDashboard: React.FC<TodayDashboardProps> = ({
-  student, deadlines, briefing, scheduleItems, debtItems, activeRiskCount, isLoading, onStartSession, onOpenSchedule, onOpenDebt, onOpenRecovery, isStartingSession,
+  student,
+  deadlines,
+  briefing,
+  scheduleItems,
+  debtItems,
+  activeRiskCount,
+  isLoading,
+  onStartSession,
+  onOpenSchedule,
+  onOpenDebt,
+  onOpenRecovery,
+  isStartingSession,
 }) => {
   const streak = useStudyStreak();
   const today = useTodayDashboard(scheduleItems, debtItems);
 
   if (isLoading) {
-    return <div className="space-y-5" aria-label="Loading today's plan"><div className="h-28 animate-pulse rounded-3xl bg-slate-900" /><div className="h-64 animate-pulse rounded-3xl bg-slate-900" /><div className="grid gap-3 sm:grid-cols-3">{[1,2,3].map((i) => <div key={i} className="h-32 animate-pulse rounded-2xl bg-slate-900" />)}</div></div>;
+    return (
+      <div className="space-y-4" aria-label="Loading today's plan">
+        <div className="h-20 animate-pulse rounded-xl bg-subtle" />
+        <div className="h-44 animate-pulse rounded-xl bg-subtle" />
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-28 animate-pulse rounded-xl bg-subtle" />
+          ))}
+        </div>
+      </div>
+    );
   }
 
   const firstName = student.name?.trim().split(' ')[0] || 'there';
+  const dateLabel = new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  }).format(new Date());
+
   return (
-    <div className="today-workspace" data-testid="today-dashboard">
+    <div className="today-workspace space-y-4" data-testid="today-dashboard">
       <header className="page-heading today-heading">
-        <div>
-          <p className="text-sm font-semibold text-indigo-300">{new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' }).format(new Date())}</p>
-          <h1 className="mt-1 text-3xl font-black tracking-tight text-white sm:text-4xl">Today, {firstName}</h1>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1>Today, {firstName}</h1>
+          <span className="replan-badge font-medium">{dateLabel}</span>
         </div>
-        <button onClick={onOpenSchedule} className="workspace-secondary"><CalendarDays size={18} aria-hidden="true" /> <span>Open schedule</span><ChevronRight size={16} aria-hidden="true" /></button>
+        <button
+          type="button"
+          onClick={onOpenSchedule}
+          className="replan-button"
+          data-size="sm"
+        >
+          <CalendarDays size={16} aria-hidden="true" />
+          <span>Schedule</span>
+          <ChevronRight size={15} aria-hidden="true" />
+        </button>
       </header>
 
-      <div className="today-layout">
+      <div className="rp-kpi-grid" aria-label="Tổng quan nhanh hôm nay">
+        <div className="rp-kpi-card">
+          <div className="rp-kpi-icon">
+            <Clock3 size={17} aria-hidden="true" />
+          </div>
+          <div>
+            <p className="rp-kpi-label">Hôm nay</p>
+            <p className="rp-kpi-value">{today.totalMinutesToday} min</p>
+          </div>
+        </div>
+        <div className="rp-kpi-card">
+          <div className="rp-kpi-icon">
+            <Flame size={17} aria-hidden="true" />
+          </div>
+          <div>
+            <p className="rp-kpi-label">Chuỗi ngày</p>
+            <p className="rp-kpi-value">{streak} ngày</p>
+          </div>
+        </div>
+        <div className="rp-kpi-card">
+          <div className="rp-kpi-icon">
+            <ListChecks size={17} aria-hidden="true" />
+          </div>
+          <div>
+            <p className="rp-kpi-label">Ca học còn</p>
+            <p className="rp-kpi-value">{today.todayItems.length} ca</p>
+          </div>
+        </div>
+        <div className="rp-kpi-card">
+          <div className="rp-kpi-icon">
+            <ShieldCheck size={17} aria-hidden="true" />
+          </div>
+          <div>
+            <p className="rp-kpi-label">Bài tồn đọng</p>
+            <p className="rp-kpi-value">
+              {today.debtCount > 0 ? `${today.debtCount} mục` : 'Ổn định'}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="today-layout" style={{ marginTop: '0.75rem' }}>
         <div className="today-study">
-          <NextBestAction session={today.nextSession} onStart={onStartSession} onCreateSchedule={onOpenSchedule} isStarting={isStartingSession} />
+          <NextBestAction
+            session={today.nextSession}
+            onStart={onStartSession}
+            onCreateSchedule={onOpenSchedule}
+            isStarting={isStartingSession}
+          />
           {today.todayItems.length > 0 && (
-            <section className="today-agenda" aria-labelledby="today-list-heading">
-              <div className="mb-4 flex items-center justify-between"><h2 id="today-list-heading" className="flex items-center gap-2 text-lg font-black text-white">Study agenda</h2><span className="text-xs font-semibold text-slate-400" aria-label={`${today.todayItems.length} sessions`}>{today.todayItems.length}</span></div>
-              <div className="border-t border-line">{today.todayItems.map(({ item, date }) => <button key={item.id} onClick={onOpenSchedule} className="focus-ring flex w-full items-center gap-4 border-b border-line py-3 text-left hover:bg-slate-900"><span className="w-[4.5rem] shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-ink">{formatTime(date)}</span><span className="h-9 w-1 rounded-full" style={{ backgroundColor: item.courseColor }} /><span className="min-w-0 flex-1"><span className="block truncate font-bold text-slate-100">{item.nodeTitle}</span><span className="mt-1 block truncate text-sm text-slate-400">{item.courseTitle} · {item.plannedDurationMinutes} min</span></span><ChevronRight className="h-4 w-4 text-slate-500" /></button>)}</div>
-            </section>
+            <CollapsibleCard
+              title="Study agenda"
+              headingId="today-list-heading"
+              icon={<ListChecks size={16} />}
+              badge={today.todayItems.length}
+              help="Danh sách các ca học dự kiến trong ngày. Nhấp vào 1 ca để mở lịch chi tiết."
+              defaultOpen={true}
+              storageKey="today-agenda"
+            >
+              <div className="divide-y divide-line">
+                {today.todayItems.map(({ item, date }) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={onOpenSchedule}
+                    className="focus-ring flex w-full items-center gap-3 py-2.5 text-left transition hover:bg-hover rounded-md px-1.5"
+                  >
+                    <span className="w-[4.2rem] shrink-0 whitespace-nowrap text-xs font-semibold tabular-nums text-secondary">
+                      {formatTime(date)}
+                    </span>
+                    <span
+                      className="h-7 w-1 shrink-0 rounded-full"
+                      style={{ backgroundColor: item.courseColor }}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-ink">
+                        {item.nodeTitle}
+                      </span>
+                      <span className="block truncate text-xs text-secondary">
+                        {item.courseTitle} · {item.plannedDurationMinutes}m
+                      </span>
+                    </span>
+                    <ChevronRight size={15} className="shrink-0 text-secondary" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            </CollapsibleCard>
           )}
           {briefing}
         </div>
+
         <aside className="today-overview" aria-label="Plan overview">
           {deadlines}
-          <section className="replan-panel space-y-3 p-4" aria-labelledby="today-overview-heading">
-            <h2 className="text-lg font-semibold" id="today-overview-heading">Plan overview</h2>
-            <RiskSummary minutesToday={today.totalMinutesToday} overdueCount={today.overdueCount} activeRiskCount={activeRiskCount} />
-            <DebtSummary debtCount={today.debtCount} debtMinutes={today.debtMinutes} overdueCount={today.overdueCount} activeRiskCount={activeRiskCount} onReview={onOpenDebt} onRecover={onOpenRecovery} onOpenSchedule={onOpenSchedule} />
-            <p className="text-sm text-slate-300">Study streak <strong className="ml-1 text-white">{streak} day{streak === 1 ? '' : 's'}</strong></p>
-            <StudyStats />
-          </section>
+          <CollapsibleCard
+            title="Plan overview"
+            headingId="today-overview-heading"
+            icon={<Activity size={16} />}
+            help="Theo dõi tải học, bài tồn đọng và thời gian Pomodoro đã ghi nhận."
+            defaultOpen={true}
+            storageKey="today-overview"
+          >
+            <div className="space-y-3">
+              <RiskSummary
+                minutesToday={today.totalMinutesToday}
+                overdueCount={today.overdueCount}
+                activeRiskCount={activeRiskCount}
+              />
+              <DebtSummary
+                debtCount={today.debtCount}
+                debtMinutes={today.debtMinutes}
+                overdueCount={today.overdueCount}
+                activeRiskCount={activeRiskCount}
+                onReview={onOpenDebt}
+                onRecover={onOpenRecovery}
+                onOpenSchedule={onOpenSchedule}
+              />
+              <StudyStats />
+            </div>
+          </CollapsibleCard>
         </aside>
       </div>
     </div>

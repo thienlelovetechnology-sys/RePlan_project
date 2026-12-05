@@ -6,6 +6,7 @@ import { formatDay, formatTime, formatWeekRange, getWeekDays, isSameDay, parseSc
 import { DEBT_REASON_LABELS, SCHEDULE_STATUS_LABELS } from '../utils/workflowLabels';
 import { AvailabilityPlanner } from './schedule/AvailabilityPlanner';
 import { useDialogFocus } from './ui/useDialogFocus';
+import { HelpTip } from './ui/UiPrimitives';
 
 interface UnifiedScheduleViewProps {
   scheduleItems: UnifiedScheduleItem[];
@@ -85,33 +86,39 @@ export const UnifiedScheduleView: React.FC<UnifiedScheduleViewProps> = ({ schedu
 
   if (isLoading) return <div className="space-y-4" aria-label="Loading schedule"><div className="h-24 animate-pulse rounded-3xl bg-slate-900" /><div className="h-96 animate-pulse rounded-3xl bg-slate-900" /></div>;
 
-  return <div className="mx-auto max-w-7xl space-y-5 animate-fade-in" data-testid="schedule-view">
+  return <div className="mx-auto max-w-7xl space-y-4 animate-fade-in" data-testid="schedule-view">
     <header className="page-heading schedule-toolbar">
-      <h1>Schedule</h1>
-      <button onClick={() => setIsAddOpen(true)} className="replan-button" data-variant="primary">
-        <Plus size={17} aria-hidden="true" /> Add session
-      </button>
+      <div className="flex items-center gap-2.5">
+        <h1>Schedule</h1>
+        <HelpTip
+          title="Lịch học linh hoạt"
+          text="Nhấp vào 1 ngày để xem chi tiết ca học, chấm Completed hoặc báo Not completed để RePlan xếp bù."
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="rp-segmented" role="group" aria-label="Schedule view">
+          {([{ id: 'WEEK', label: 'Week', icon: CalendarDays }, { id: 'DAY', label: 'Day', icon: Clock3 }, { id: 'AGENDA', label: 'Agenda', icon: List }] as const).map(({ id, label, icon: Icon }) => (
+            <button key={id} onClick={() => setViewMode(id)} aria-label={label + ' view'} aria-pressed={viewMode === id} className="rp-segmented-btn focus-ring">
+              <Icon size={15} aria-hidden="true" /> {label}
+            </button>
+          ))}
+        </div>
+        <button onClick={() => setIsAddOpen(true)} className="replan-button" data-variant="primary" data-size="sm">
+          <Plus size={16} aria-hidden="true" /> Add session
+        </button>
+      </div>
     </header>
 
-    {debtCount > 0 && <section className="flex flex-col gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 sm:flex-row sm:items-center sm:justify-between"><button onClick={onOpenLearningDebtModal} className="focus-ring flex items-center gap-3 rounded-xl text-left"><AlertTriangle className="h-5 w-5 text-amber-300" /><span><span className="block font-bold text-white">{debtCount} {debtCount === 1 ? 'item needs' : 'items need'} adjustment</span><span className="mt-1 block text-sm text-slate-400">Review the reasons and their effect on the plan</span></span></button><button onClick={onOpenRecovery} className="focus-ring rounded-xl bg-amber-400 px-4 py-3 text-sm font-black text-slate-950 hover:bg-amber-300">Recover plan</button></section>}
+    {debtCount > 0 && <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-warning-bg px-4 py-2.5"><button onClick={onOpenLearningDebtModal} className="focus-ring flex items-center gap-2.5 rounded-lg text-left"><AlertTriangle className="h-4 w-4 text-warning" /><span className="text-sm font-semibold text-ink">{debtCount} {debtCount === 1 ? 'item needs' : 'items need'} adjustment</span></button><button onClick={onOpenRecovery} className="replan-button" data-size="sm" data-variant="primary">Recover plan</button></section>}
 
-    <div className="schedule-controls">
-      <div className="replan-tabs" role="group" aria-label="Schedule view">
-        {([{ id: 'WEEK', label: 'Week', icon: CalendarDays }, { id: 'DAY', label: 'Day', icon: Clock3 }, { id: 'AGENDA', label: 'Agenda', icon: List }] as const).map(({ id, label, icon: Icon }) => (
-          <button key={id} onClick={() => setViewMode(id)} aria-label={label + ' view'} aria-pressed={viewMode === id} className="replan-button" data-variant="quiet">
-            <Icon size={16} aria-hidden="true" /> {label}
-          </button>
-        ))}
+    {viewMode !== 'AGENDA' && <div className="schedule-date-controls">
+      <div className="flex items-center gap-1">
+        <button onClick={() => moveDate(-1)} aria-label={`Previous ${dateUnit}`} className="replan-button workspace-icon-button" data-size="sm"><ChevronLeft size={16} aria-hidden="true" /></button>
+        <button onClick={() => setSelectedDay(new Date())} className="replan-button" data-size="sm">Today</button>
+        <button onClick={() => moveDate(1)} aria-label={`Next ${dateUnit}`} className="replan-button workspace-icon-button" data-size="sm"><ChevronRight size={16} aria-hidden="true" /></button>
       </div>
-      {viewMode !== 'AGENDA' && <div className="schedule-date-controls">
-        <div className="flex gap-1">
-          <button onClick={() => moveDate(-1)} aria-label={`Previous ${dateUnit}`} className="replan-button workspace-icon-button"><ChevronLeft size={17} aria-hidden="true" /></button>
-          <button onClick={() => setSelectedDay(new Date())} className="replan-button">Today</button>
-          <button onClick={() => moveDate(1)} aria-label={`Next ${dateUnit}`} className="replan-button workspace-icon-button"><ChevronRight size={17} aria-hidden="true" /></button>
-        </div>
-        <p className="text-sm font-semibold text-ink" aria-live="polite">{viewMode === 'DAY' ? formatDay(selectedDay) : formatWeekRange(weekDays)}</p>
-      </div>}
-    </div>
+      <p className="text-sm font-semibold text-ink" aria-live="polite">{viewMode === 'DAY' ? formatDay(selectedDay) : formatWeekRange(weekDays)}</p>
+    </div>}
 
     {focusError && <p role="alert" className="text-sm text-rose-300">{focusError}</p>}
     {viewMode === 'WEEK' ? (

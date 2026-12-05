@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, BookOpen, CalendarPlus, Clock3, Loader2 } from 'lucide-react';
 import { UnifiedScheduleItem } from '../../types';
 import { formatTime } from '../../utils/dateTime';
+import { HelpTip } from '../ui/UiPrimitives';
 
 interface NextBestActionProps {
   session: { item: UnifiedScheduleItem; date: Date } | null;
@@ -10,18 +11,36 @@ interface NextBestActionProps {
   isStarting?: boolean;
 }
 
-export const NextBestAction: React.FC<NextBestActionProps> = ({ session, onStart, onCreateSchedule, isStarting = false }) => {
+export const NextBestAction: React.FC<NextBestActionProps> = ({
+  session,
+  onStart,
+  onCreateSchedule,
+  isStarting = false,
+}) => {
   if (!session) {
     return (
       <section className="study-focus" aria-labelledby="next-action-title">
-        <p className="study-focus-label"><CalendarPlus size={17} aria-hidden="true" /> Up next</p>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 id="next-action-title" className="text-lg font-black text-white">No focus block yet</h2>
-            <p className="mt-1 text-sm text-slate-400">Add one session that fits today.</p>
-          </div>
-          <button onClick={onCreateSchedule} title="Plan a study session" aria-label="Plan a study session" className="liquid-primary focus-ring inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-xl px-4 text-sm text-white transition">
-            <CalendarPlus className="h-5 w-5" /> Plan a study session
+        <div className="flex items-center justify-between gap-2">
+          <p className="study-focus-label">
+            <CalendarPlus size={16} aria-hidden="true" /> Up next
+          </p>
+          <HelpTip
+            title="Phiên học tiếp theo"
+            text="Chọn 1 khung giờ học trong Schedule để RePlan gợi ý bài tiếp theo ở đây."
+          />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="next-action-title" className="text-lg font-semibold">
+            Chưa có ca học hôm nay
+          </h2>
+          <button
+            type="button"
+            onClick={onCreateSchedule}
+            className="replan-button"
+            data-variant="primary"
+          >
+            <CalendarPlus size={16} aria-hidden="true" />
+            <span>Plan a study session</span>
           </button>
         </div>
       </section>
@@ -30,21 +49,43 @@ export const NextBestAction: React.FC<NextBestActionProps> = ({ session, onStart
 
   return (
     <section className="study-focus" aria-labelledby="next-action-title">
-      <p className="study-focus-label"><BookOpen size={17} aria-hidden="true" /> Up next</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="study-focus-label">
+          <BookOpen size={16} aria-hidden="true" /> Up next
+        </p>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-subtle px-2.5 py-1 text-xs font-semibold tabular-nums text-secondary">
+          <Clock3 size={13} aria-hidden="true" />
+          {formatTime(session.date)} · {session.item.plannedDurationMinutes} min
+        </span>
+      </div>
       <div className="study-focus-content">
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-indigo-200">
-            <span className="inline-flex items-center gap-1.5 text-slate-300"><Clock3 className="h-4 w-4" />{formatTime(session.date)} · {session.item.plannedDurationMinutes} min</span>
-          </div>
-          <div>
-            <p className="flex items-center gap-2 text-sm font-semibold text-slate-200"><span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: session.item.courseColor }} />{session.item.courseTitle}</p>
-            <h2 id="next-action-title" className="mt-1 max-w-3xl text-2xl font-black leading-tight text-white sm:text-3xl">{session.item.nodeTitle}</h2>
-          </div>
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 text-xs font-semibold text-secondary">
+            <span
+              aria-hidden="true"
+              className="h-2.5 w-2.5 shrink-0 rounded-full"
+              style={{ backgroundColor: session.item.courseColor }}
+            />
+            <span className="truncate">{session.item.courseTitle}</span>
+          </p>
+          <h2 id="next-action-title" className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">
+            {session.item.nodeTitle}
+          </h2>
         </div>
-        <button onClick={() => onStart(session.item)} disabled={isStarting} className="liquid-primary focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-4 py-2 text-white transition active:scale-[0.98] disabled:cursor-wait disabled:opacity-70">
-          {isStarting ? <Loader2 className="h-5 w-5 animate-spin" /> : <BookOpen className="h-5 w-5" />}
-          <span>{isStarting ? 'Opening lesson…' : 'Start study session'}</span>
-          {!isStarting && <ArrowRight className="h-5 w-5" />}
+        <button
+          type="button"
+          onClick={() => onStart(session.item)}
+          disabled={isStarting}
+          data-variant="primary"
+          className="replan-button shrink-0"
+        >
+          {isStarting ? (
+            <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+          ) : (
+            <BookOpen size={17} aria-hidden="true" />
+          )}
+          <span>{isStarting ? 'Opening…' : 'Start study session'}</span>
+          {!isStarting && <ArrowRight size={16} aria-hidden="true" />}
         </button>
       </div>
     </section>

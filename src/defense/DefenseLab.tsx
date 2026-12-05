@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowRight, Check, Clock3, Mic, PanelLeft, PanelRight, RotateCcw, Volume2 } from 'lucide-react';
+import { HelpTip } from '../components/ui/UiPrimitives';
 import { DefenseHistory } from './DefenseHistory';
 import { DocumentRow, Evidence, useDocumentUrl } from './DefenseSources';
 import { DEMO_ASSIGNMENT, DEMO_SOLUTION, formatTime } from './pipeline';
@@ -26,7 +27,7 @@ export function DefenseLab({ onSchedule }: { onSchedule?: (session: ReviewSessio
   const compact = useSyncExternalStore(subscribe, () => narrow.matches);
   const [panel, setPanel] = useState<Panel>('presentation');
   const [sourcesOpen, setSourcesOpen] = useState(true);
-  const [examinerOpen, setExaminerOpen] = useState(true);
+  const [examinerOpen, setExaminerOpen] = useState(false);
   const [part, setPart] = useState(0);
   const [question, setQuestion] = useState(0);
   const [whole, setWhole] = useState(false);
@@ -107,10 +108,30 @@ export function DefenseLab({ onSchedule }: { onSchedule?: (session: ReviewSessio
   return <section className="dl" lang="vi" aria-labelledby="dl-title">
     <header className="dl-header">
       <div className="dl-brand"><span className="dl-mark"><Mic size={20} aria-hidden="true" /></span><div>
-        <h1 id="dl-title">RePlan Assignment Defense</h1>
-        <p>{plan?.topic || 'Protect What You Produce'}</p>
+        <div className="flex items-center gap-2">
+          <h1 id="dl-title">Assignment Defense</h1>
+          <HelpTip
+            title="Cách dùng Defense Lab"
+            text="Tải đề bài + lời giải (hoặc thử bài mẫu), luyện trình bày từng phần rồi trả lời phản biện."
+            items={[
+              'Hỗ trợ PDF/TXT tối đa 4 MB mỗi tệp',
+              'Strict Mode: Chỉ đối chiếu từ tài liệu bạn chọn',
+              'Tài liệu & ghi âm chỉ tồn tại trong phiên',
+            ]}
+            align="left"
+          />
+        </div>
+        <p>{plan?.topic || 'Luyện trình bày & bảo vệ bài tập'}</p>
       </div></div>
-      {plan && <button className="dl-button" onClick={() => newSession()} disabled={busy}><RotateCcw size={16} aria-hidden="true" /> Phiên mới</button>}
+      <div className="dl-actions">
+        <button type="button" className="replan-button" data-size="sm" aria-pressed={sourcesOpen} onClick={() => setSourcesOpen(!sourcesOpen)}>
+          <PanelLeft size={15} aria-hidden="true" /> Nguồn
+        </button>
+        <button type="button" className="replan-button" data-size="sm" aria-pressed={examinerOpen} onClick={() => { window.speechSynthesis?.cancel(); setExaminerOpen(!examinerOpen); }}>
+          <PanelRight size={15} aria-hidden="true" /> Phản biện
+        </button>
+        {plan && <button className="dl-button" style={{ minHeight: '34px', padding: '.25rem .65rem', fontSize: '.8125rem' }} onClick={() => newSession()} disabled={busy}><RotateCcw size={14} aria-hidden="true" /> Phiên mới</button>}
+      </div>
     </header>
     <div className="dl-progress">
       <ol aria-label="Tiến trình phiên">{stages.map(([, label], index) => <li key={label} aria-current={index === stageIndex ? 'step' : undefined}>
@@ -144,11 +165,14 @@ export function DefenseLab({ onSchedule }: { onSchedule?: (session: ReviewSessio
               </li>)}</ol>
             </section>
             <section className="dl-divider"><h3>Trích đoạn từ tài liệu</h3>{plan.steps.map((step, index) => step.source && <div className="dl-reference" key={index}><p className="dl-muted">{step.title}</p><Evidence source={step.source} urls={urls} demo={demo} verified={!demo} /></div>)}</section>
-          </> : <p className="dl-muted">PDF hoặc TXT, tối đa 4 MB mỗi tệp. PDF cần lớp văn bản để xác minh nguồn.</p>}
-          <div className="dl-divider"><label htmlFor="dl-personal">Ghi chú cá nhân</label>
-            <textarea id="dl-personal" rows={3} maxLength={6000} value={personal} onChange={event => setPersonal(event.target.value)} />
-            <p className="dl-muted">Chỉ lưu trong phiên, không dùng để chấm.</p>
-          </div>
+          </> : <p className="dl-muted">PDF/TXT ≤ 4 MB.</p>}
+          <details className="dl-divider">
+            <summary className="cursor-pointer text-sm font-semibold">Ghi chú cá nhân (tùy chọn)</summary>
+            <div className="mt-2 space-y-1.5">
+              <textarea id="dl-personal" rows={3} maxLength={6000} value={personal} onChange={event => setPersonal(event.target.value)} placeholder="Ghi chú riêng cho bài nói…" />
+              <p className="dl-muted">Không dùng để chấm điểm.</p>
+            </div>
+          </details>
         </div>
       </aside>
 
@@ -156,27 +180,34 @@ export function DefenseLab({ onSchedule }: { onSchedule?: (session: ReviewSessio
         <div className="dl-pane-header"><h2 id="dl-presentation-title">Thuyết trình</h2></div>
         <div className="dl-pane-body dl-paper">
           {stage === 'files' && <>
-            <h3 className="dl-document-heading">Chuẩn bị bài bảo vệ</h3>
-            <p>Chọn đề bài và lời giải riêng. RePlan đối chiếu hai tài liệu để dựng dàn ý, sau đó tạo câu hỏi từ bài nói và bằng chứng trong tài liệu.</p>
-            <fieldset className="dl-settings dl-divider"><legend>Thiết lập phiên</legend>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="dl-document-heading">Chuẩn bị bài bảo vệ</h3>
+              <HelpTip
+                title="Quy trình 2 bước"
+                text="Chọn Đề bài + Lời giải ở cột Nguồn bên trái để AI lập dàn ý và câu hỏi phản biện."
+              />
+            </div>
+            <fieldset className="dl-settings mt-3 pt-2"><legend>Thiết lập phiên</legend>
               <label>Phong cách hội đồng <select value={options.style} disabled={busy} onChange={event => session.setOptions({ ...options, style: event.target.value as DefenseOptions['style'] })}>
                 {Object.entries(panelStyles).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
               </select></label>
               <label>Cấp độ <select value={options.level} disabled={busy} onChange={event => session.setOptions({ ...options, level: Number(event.target.value) as DefenseOptions['level'] })}>
                 {Object.entries(defenseLevels).map(([id, label]) => <option key={id} value={id}>Level {id} — {label}</option>)}
               </select></label>
-              <p className="dl-muted">Strict Document Mode đang bật. Văn bản trích từ hai tệp được gửi tới Gemini. Chỉ chọn tài liệu bạn có quyền chia sẻ.</p>
             </fieldset>
             <div className="dl-actions">
               <button className="dl-button dl-primary" disabled={!session.assignment || !session.solution || busy} onClick={() => void session.analyze()}>{busy ? 'Đang phân tích…' : session.error ? 'Thử phân tích lại' : 'Phân tích tài liệu'}<ArrowRight size={16} aria-hidden="true" /></button>
               <button className="dl-button dl-source-shortcut" onClick={() => setPanel('sources')}>Chọn tài liệu</button>
+              <button className="dl-button" disabled={busy} onClick={() => { newSession(); session.startDemo(); }}>Thử bài mẫu Giải tích 1</button>
             </div>
-            {session.capabilities?.configured === false && <p className="dl-muted">Chưa cấu hình Gemini. Bạn vẫn có thể thử bài mẫu.</p>}
-            <section className="dl-divider"><h3>Thử với bài Giải tích 1</h3><p className="dl-muted">Phiên minh họa để tự đối chiếu. Không cần API key và không có điểm AI.</p>
-              <details><summary>Đề bài mẫu</summary><p>{DEMO_ASSIGNMENT}</p></details>
-              <details><summary>Lời giải mẫu</summary><p>{DEMO_SOLUTION}</p></details>
-              <button className="dl-button" disabled={busy} onClick={() => { newSession(); session.startDemo(); }}>Thử bài mẫu</button>
-            </section>
+            {session.capabilities?.configured === false && <p className="dl-muted">Chưa có API key Gemini — có thể dùng bài mẫu ngay.</p>}
+            <details className="dl-divider">
+              <summary className="cursor-pointer text-sm font-semibold">Xem nội dung đề &amp; lời giải mẫu</summary>
+              <div className="mt-2 space-y-2">
+                <p className="dl-muted"><strong>Đề mẫu:</strong> {DEMO_ASSIGNMENT}</p>
+                <p className="dl-muted"><strong>Lời giải mẫu:</strong> {DEMO_SOLUTION}</p>
+              </div>
+            </details>
           </>}
           {stage === 'analysis' && <>
             <h3 className="dl-document-heading" ref={stepHeading} tabIndex={-1}>Phân tích tài liệu</h3>
@@ -306,9 +337,10 @@ export function DefenseLab({ onSchedule }: { onSchedule?: (session: ReviewSessio
       </aside>
     </div>
     <footer className="dl-history">
-      <DefenseHistory />
-      <p className="dl-muted">Lịch sử lưu điểm, transcript và câu trả lời trên trình duyệt này. Tệp gốc và bản ghi âm chỉ tồn tại trong phiên.</p>
-      <button className="dl-button dl-quiet" onClick={() => { if (window.confirm('Xóa tài liệu và dữ liệu nháp của phiên hiện tại?')) newSession(true); }} disabled={busy || (!plan && !session.assignment && !session.solution && !personal)}>Xóa dữ liệu phiên hiện tại</button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <DefenseHistory />
+        <button className="dl-button dl-quiet" onClick={() => { if (window.confirm('Xóa tài liệu và dữ liệu nháp của phiên hiện tại?')) newSession(true); }} disabled={busy || (!plan && !session.assignment && !session.solution && !personal)}>Xóa dữ liệu phiên</button>
+      </div>
     </footer>
   </section>;
 }

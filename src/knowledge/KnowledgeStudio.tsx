@@ -1,28 +1,34 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { BookOpen, Calculator, Layers, ClipboardList, GitBranch, NotebookPen, Route, Swords } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { BookOpen, Calculator, Layers, ClipboardList, GitBranch, NotebookPen, Route, Swords, X } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { useDialogFocus } from '../components/ui/useDialogFocus';
+import { createLocalStore } from '../study/localStore';
 import { useStudyStreak } from '../study/streak';
 import { apiRequest, jsonRequest } from '../services/apiClient';
-import { KnowledgeWorkspace, type StudioProps } from './KnowledgeWorkspace';
-import { hubPost, sourcePayload } from './sourceStore';
+import type { CourseItem } from '../types';
+import { KnowledgeNotebookLibrary } from './KnowledgeNotebookLibrary';
+import { KnowledgeWorkspace, materialStore, noteStore, threadStore, type StudioProps } from './KnowledgeWorkspace';
+import { hubPost, loadSources, sourcePayload } from './sourceStore';
 import { MindMap, MockExam } from './StudyPractice';
 const LegacyRoadmap = lazy(() => import('../components/RagRoadmapView').then(module => ({ default: module.RagRoadmapView })));
-import type { HubCitation, Material, Note, StudyItem, Tool } from './types';
+import type { HubCitation, KnowledgeNotebook, LocalSource, Material, Note, StudyItem, Tool } from './types';
+
+const customNotebookStore = createLocalStore<KnowledgeNotebook[]>('knowledge-notebooks', []);
 
 const tools = [
-  ['guide', 'Study Guide', 'Hướng dẫn học theo chương', BookOpen],
-  ['formulas', 'Formula Sheet', 'Công thức có trích dẫn', Calculator],
-  ['cards', 'Flashcards', 'Tạo và luyện thẻ ghi nhớ', Layers],
-  ['quiz', 'Quiz Duolingo', 'Luyện nhanh theo nguồn và nhận XP', Swords],
-  ['exam', 'Mock Exam', 'Làm đề có giới hạn thời gian', ClipboardList],
-  ['map', 'Mind Map', 'Khám phá quan hệ giữa các khái niệm', GitBranch],
-  ['notes', 'Smart Notes', 'Soạn, lưu và sắp xếp ghi chú', NotebookPen],
-  ['path', 'Learning Path', 'Lộ trình ôn tập có thể đưa vào lịch', Route],
+  ['guide', 'Study Guide', 'Tóm tắt theo chương', BookOpen],
+  ['formulas', 'Formula Sheet', 'Bảng công thức', Calculator],
+  ['cards', 'Flashcards', 'Thẻ ghi nhớ', Layers],
+  ['quiz', 'Quiz Duolingo', 'Luyện nhanh + XP', Swords],
+  ['exam', 'Mock Exam', 'Thi thử bấm giờ', ClipboardList],
+  ['map', 'Mind Map', 'Sơ đồ khái niệm', GitBranch],
+  ['notes', 'Smart Notes', 'Ghi chú thông minh', NotebookPen],
+  ['path', 'Learning Path', 'Lộ trình ôn tập', Route],
 ] as const;
 
 function Markup({ children }: { children: string }) {
@@ -46,12 +52,15 @@ function Evidence({ citation, open }: { citation: HubCitation; open: (citation: 
 
 function WidePanel({ close, title, children }: { close: () => void; title: string; children: ReactNode }) {
   const ref = useDialogFocus<HTMLElement>(true, close);
-  return <div className="fixed inset-0 z-[60] grid place-items-center bg-scrim/55 p-3" onClick={event => { if (event.target === event.currentTarget) close(); }}>
-    <section ref={ref} role="dialog" aria-modal="true" aria-label={title} className="kh kh-dialog kh-stack replan-panel">
-      <header className="kh-row"><h2 className="kh-title">{title}</h2><button className="replan-button" onClick={close}>Đóng</button></header>
-      {children}
-    </section>
-  </div>;
+  return createPortal(
+    <div className="fixed inset-0 z-[60] grid place-items-center bg-scrim/55 p-3" onClick={event => { if (event.target === event.currentTarget) close(); }}>
+      <section ref={ref} role="dialog" aria-modal="true" aria-label={title} className="kh kh-dialog kh-stack replan-panel">
+        <header className="kh-row"><h2 className="kh-title">{title}</h2><button className="replan-button" onClick={close}>Đóng</button></header>
+        {children}
+      </section>
+    </div>,
+    document.body
+  );
 }
 
 type StudioRender = (material: Material, props: StudioProps, close: () => void) => ReactNode;
@@ -181,35 +190,60 @@ function WorkspaceStudio(props: StudioProps & { extended?: StudioRender }) {
   }
 
   return <>
-    {xp !== undefined && <p className="kh-muted">{xp} XP · {streak} ngày học liên tiếp</p>}
-    <ul className="kh-tools">{tools.filter(([id]) => props.extended || !['exam','map'].includes(id)).map(([id, name, description, Icon]) => <li key={id}>
-      <button className="kh-tool" onClick={() => choose(id)} aria-pressed={tool === id} disabled={busy}><Icon size={17} aria-hidden="true" /><span><strong>{name}</strong><small>{description}</small></span></button>
-    </li>)}</ul>
-    {tool && tool !== 'notes' && <form className="kh-stack" onSubmit={event => { event.preventDefault(); generate(tool); }}>
-      <h3>{toolLabel(tool)}</h3>
-      <label>Chủ đề hoặc phạm vi<input className="replan-field" maxLength={250} value={topic} onChange={event => setTopic(event.target.value)} /></label>
-      {tool === 'guide' && <label>Độ dài <select value={length} onChange={event => setLength(event.target.value)}><option value="short">Ngắn</option><option value="standard">Tiêu chuẩn</option><option value="detailed">Chi tiết</option></select></label>}
-      {['cards', 'quiz', 'exam'].includes(tool) && <label>Độ khó <select value={difficulty} onChange={event => setDifficulty(event.target.value)}><option value="basic">Cơ bản</option><option value="academic">Trung bình</option><option value="advanced">Nâng cao</option></select></label>}
-      {['cards', 'exam'].includes(tool) && <label>Số lượng <select value={count} onChange={event => setCount(Number(event.target.value))}>{(tool === 'cards' ? [10,20,30] : [5,10,15]).map(value => <option key={value}>{value}</option>)}</select></label>}
-      {tool === 'cards' && <label>Nội dung <select value={category} onChange={event => setCategory(event.target.value)}><option value="mixed">Tổng hợp</option><option value="theory">Lý thuyết</option><option value="formulas">Công thức</option><option value="concepts">Khái niệm</option></select></label>}
+    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-secondary">
+      <span>{xp !== undefined ? `${xp} XP · ${streak} ngày liên tiếp` : `${streak} ngày liên tiếp`}</span>
+      <button type="button" className="replan-button" data-size="sm" onClick={() => choose('notes')}>
+        <NotebookPen size={13} aria-hidden="true" />
+        <span>Ghi chú ({notes.length})</span>
+      </button>
+    </div>
+
+    <ul className="kh-tools-grid">{tools.filter(([id]) => props.extended || !['exam', 'map'].includes(id)).map(([id, name, description, Icon]) => (
+      <li key={id}>
+        <button type="button" className="kh-tool-tile focus-ring" onClick={() => choose(id)} aria-pressed={tool === id} disabled={busy}>
+          <Icon size={17} aria-hidden="true" />
+          <strong>{name}</strong>
+          <small>{description}</small>
+        </button>
+      </li>
+    ))}</ul>
+
+    {tool && tool !== 'notes' && <form className="kh-tool-config kh-stack" onSubmit={event => { event.preventDefault(); generate(tool); }}>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold text-ink">{toolLabel(tool)}</h3>
+        <button type="button" aria-label="Đóng cấu hình" className="focus-ring grid h-6 w-6 place-items-center rounded text-secondary hover:text-ink" onClick={() => setTool(undefined)}>
+          <X size={14} aria-hidden="true" />
+        </button>
+      </div>
+      <label className="text-xs font-medium">Chủ đề hoặc phạm vi<input className="replan-field mt-1" maxLength={250} value={topic} onChange={event => setTopic(event.target.value)} placeholder="VD: Chương 1, công thức chính…" /></label>
+      {tool === 'guide' && <label className="text-xs font-medium">Độ dài <select value={length} onChange={event => setLength(event.target.value)}><option value="short">Ngắn</option><option value="standard">Tiêu chuẩn</option><option value="detailed">Chi tiết</option></select></label>}
+      {['cards', 'quiz', 'exam'].includes(tool) && <label className="text-xs font-medium">Độ khó <select value={difficulty} onChange={event => setDifficulty(event.target.value)}><option value="basic">Cơ bản</option><option value="academic">Trung bình</option><option value="advanced">Nâng cao</option></select></label>}
+      {['cards', 'exam'].includes(tool) && <label className="text-xs font-medium">Số lượng <select value={count} onChange={event => setCount(Number(event.target.value))}>{(tool === 'cards' ? [10, 20, 30] : [5, 10, 15]).map(value => <option key={value}>{value}</option>)}</select></label>}
+      {tool === 'cards' && <label className="text-xs font-medium">Nội dung <select value={category} onChange={event => setCategory(event.target.value)}><option value="mixed">Tổng hợp</option><option value="theory">Lý thuyết</option><option value="formulas">Công thức</option><option value="concepts">Khái niệm</option></select></label>}
       {tool === 'exam' && <>
-        <label>Thời gian <select value={minutes} onChange={event => setMinutes(Number(event.target.value))}>{[10,20,30,45,60].map(value => <option key={value} value={value}>{value} phút</option>)}</select></label>
-        <label>Dạng đề <select value={format} onChange={event => setFormat(event.target.value)}><option value="mixed">Kết hợp</option><option value="mcq">Trắc nghiệm</option><option value="written">Tự luận</option></select></label>
+        <label className="text-xs font-medium">Thời gian <select value={minutes} onChange={event => setMinutes(Number(event.target.value))}>{[10, 20, 30, 45, 60].map(value => <option key={value} value={value}>{value} phút</option>)}</select></label>
+        <label className="text-xs font-medium">Dạng đề <select value={format} onChange={event => setFormat(event.target.value)}><option value="mixed">Kết hợp</option><option value="mcq">Trắc nghiệm</option><option value="written">Tự luận</option></select></label>
       </>}
-      {!props.selected.length && <p className="kh-muted">Chọn tài liệu trong Sources.</p>}
-      <button className="replan-button" data-variant="primary" disabled={busy || !props.selected.length}>Tạo {toolLabel(tool)}</button>
+      {!props.selected.length && <p className="kh-muted text-xs">Chọn ít nhất 1 nguồn bên trái.</p>}
+      <button className="replan-button w-full justify-center" data-size="sm" data-variant="primary" disabled={busy || !props.selected.length}>Tạo {toolLabel(tool)}</button>
     </form>}
-    {tool === 'path' && <details><summary>Lộ trình chứng chỉ có sẵn</summary><p className="kh-muted">Chế độ lộ trình cũ dùng kho tham khảo chứng chỉ của RePlan.</p><Suspense fallback={<p>Đang mở lộ trình…</p>}><LegacyRoadmap onTasksImported={props.onTasksImported} onNavigateToCalendar={props.onNavigateToCalendar} /></Suspense></details>}
-    <section className="kh-stack" aria-label="Nội dung đã tạo">
-      <h3>Generated Materials</h3>
+
+    {tool === 'path' && <details className="text-xs"><summary>Lộ trình chứng chỉ có sẵn</summary><p className="kh-muted">Chế độ lộ trình cũ dùng kho tham khảo chứng chỉ của RePlan.</p><Suspense fallback={<p>Đang mở lộ trình…</p>}><LegacyRoadmap onTasksImported={props.onTasksImported} onNavigateToCalendar={props.onNavigateToCalendar} /></Suspense></details>}
+
+    <section className="kh-stack border-t border-line pt-3" aria-label="Nội dung đã tạo">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold text-ink">Nội dung đã tạo</h3>
+        <span className="replan-badge tabular-nums">{materials.length}</span>
+      </div>
       {materials.length ? <>
-        <input className="replan-field" aria-label="Tìm nội dung đã tạo" value={query} onChange={event => setQuery(event.target.value)} />
+        <input className="replan-field" aria-label="Tìm nội dung đã tạo" placeholder="Tìm nhanh…" value={query} onChange={event => setQuery(event.target.value)} style={{ minHeight: '36px' }} />
         <select aria-label="Lọc công cụ" value={filter} onChange={event => setFilter(event.target.value)}><option value="">Tất cả công cụ</option>{tools.filter(item => item[0] !== 'notes').map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>
         <ul className="kh-save-list">{materials.filter(item => (!filter || filter === item.tool) && item.title.toLowerCase().includes(query.toLowerCase())).map(item => <li key={item.id}>
-          <button className="kh-link" onClick={() => open(item.id)}>{item.title}</button><small>{toolLabel(item.tool)}</small>
+          <button className="kh-link font-medium text-sm" onClick={() => open(item.id)}>{item.title}</button><small>{toolLabel(item.tool)}</small>
         </li>)}</ul>
-      </> : <p className="kh-muted">Nội dung học tập sau khi tạo sẽ được lưu tại đây.</p>}
+      </> : <p className="kh-muted text-xs">Flashcards, Mind Map, Quiz &amp; tài liệu đã tạo sẽ xuất hiện tại đây.</p>}
     </section>
+
     {dialog && <WidePanel title={active?.title ?? 'Smart Notes'} close={() => { setActiveId(undefined); if (tool === 'notes') setTool(undefined); }}>
       {busy && <p role="status">Đang xử lý…</p>}
       {active ? <>
@@ -224,7 +258,7 @@ function WorkspaceStudio(props: StudioProps & { extended?: StudioRender }) {
         {active.partial && <p className="kh-muted">Tài liệu dài. Nội dung này dùng các đoạn truy xuất, phạm vi có thể chưa bao quát toàn bộ.</p>}
         {active.tool === 'cards' && <FlashcardDeck key={active.id} material={active} save={props.saveMaterial} open={props.openCitation} />}
         {active.tool === 'quiz' && <DailyQuiz key={active.id} material={active} props={props} refreshXp={loadXp} />}
-        {['guide','formulas','path'].includes(active.tool) && <>
+        {['guide', 'formulas', 'path'].includes(active.tool) && <>
           <div className="kh-row">
             {active.tool === 'guide' && <button className="replan-button" onClick={() => setEditingGuide(!editingGuide)}>{editingGuide ? 'Đóng chỉnh sửa' : 'Chỉnh sửa Study Guide'}</button>}
             {active.tool === 'formulas' && <><input className="replan-field" aria-label="Tìm công thức" value={assetQuery} onChange={event => setAssetQuery(event.target.value)} /><button className="replan-button" onClick={() => window.print()}>In hoặc lưu PDF</button></>}
@@ -266,7 +300,7 @@ function WorkspaceStudio(props: StudioProps & { extended?: StudioRender }) {
               const result = await hubPost<{ text: string }>('/notes', { note: currentNote.text });
               setRewrite({ id: currentNote.id, previous: currentNote.text, text: result.text });
             })}>Tóm tắt và sắp xếp bằng Gemini</button>
-            {(['cards','quiz'] as const).map(id => <button key={id} className="replan-button" disabled={busy || !currentNote.text.trim()} onClick={() => generate(id, undefined, currentNote)}>Tạo {toolLabel(id)} từ ghi chú</button>)}
+            {(['cards', 'quiz'] as const).map(id => <button key={id} className="replan-button" disabled={busy || !currentNote.text.trim()} onClick={() => generate(id, undefined, currentNote)}>Tạo {toolLabel(id)} từ ghi chú</button>)}
             <button className="replan-button" disabled={busy} onClick={() => { if (window.confirm('Xóa ghi chú này?')) { props.removeNote(currentNote.id); setNoteId(undefined); } }}>Xóa ghi chú</button>
           </div>
           {rewrite?.id === currentNote.id && <section className="kh-stack"><h3>Đề xuất của Gemini</h3><Markup>{rewrite.text}</Markup>
@@ -279,8 +313,110 @@ function WorkspaceStudio(props: StudioProps & { extended?: StudioRender }) {
   </>;
 }
 
-export function KnowledgeHubNext(props: { onTasksImported: () => void; onNavigateToCalendar: () => void; extended?: StudioRender }) {
-  return <KnowledgeWorkspace {...props} renderText={text => <Markup>{text}</Markup>} studio={studio => <WorkspaceStudio {...studio} extended={props.extended ?? ((material, runtime, close) => material.tool === 'exam'
-    ? <MockExam key={material.id} material={material} props={runtime} />
-    : material.tool === 'map' ? <MindMap key={material.id} material={material} props={runtime} close={close} /> : null)} />} />;
+export function KnowledgeHubNext(props: {
+  courses?: CourseItem[];
+  coursesLoading?: boolean;
+  onTasksImported: () => void;
+  onNavigateToCalendar: () => void;
+  extended?: StudioRender;
+}) {
+  const courses = props.courses ?? [];
+  const customNotebooks = customNotebookStore.useValue();
+  const threads = threadStore.useValue();
+  const notes = noteStore.useValue();
+  const materials = materialStore.useValue();
+
+  const [sources, setSources] = useState<LocalSource[]>([]);
+  const [activeNotebookId, setActiveNotebookId] = useState<string | null>(null);
+
+  const refreshSources = useCallback(() => {
+    void loadSources().then(setSources).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    refreshSources();
+  }, [refreshSources]);
+
+  const allNotebooks = useMemo<KnowledgeNotebook[]>(() => {
+    const fromCourses: KnowledgeNotebook[] = courses.map(course => ({
+      id: `course:${course.id}`,
+      title: course.title,
+      subtitle: course.desiredOutcome || course.goalTopic || 'Sổ tay gắn với khóa học',
+      color: course.color || '#4F5FA8',
+      kind: 'course',
+      courseId: course.id,
+      createdAt: '',
+    }));
+    return [...fromCourses, ...customNotebooks];
+  }, [courses, customNotebooks]);
+
+  const activeNotebook = allNotebooks.find(nb => nb.id === activeNotebookId) ?? null;
+  const linkedCourse = activeNotebook?.courseId
+    ? courses.find(c => c.id === activeNotebook.courseId)
+    : undefined;
+  const firstNotebookId = allNotebooks[0]?.id;
+
+  if (activeNotebook) {
+    return (
+      <KnowledgeWorkspace
+        key={activeNotebook.id}
+        notebook={activeNotebook}
+        linkedCourse={linkedCourse}
+        includeLegacy={activeNotebook.id === firstNotebookId}
+        onBack={() => {
+          setActiveNotebookId(null);
+          refreshSources();
+        }}
+        onTasksImported={props.onTasksImported}
+        onNavigateToCalendar={props.onNavigateToCalendar}
+        renderText={text => <Markup>{text}</Markup>}
+        studio={studio => (
+          <WorkspaceStudio
+            {...studio}
+            extended={
+              props.extended ??
+              ((material, runtime, close) =>
+                material.tool === 'exam' ? (
+                  <MockExam key={material.id} material={material} props={runtime} />
+                ) : material.tool === 'map' ? (
+                  <MindMap key={material.id} material={material} props={runtime} close={close} />
+                ) : null)
+            }
+          />
+        )}
+      />
+    );
+  }
+
+  return (
+    <KnowledgeNotebookLibrary
+      courses={courses}
+      coursesLoading={props.coursesLoading}
+      customNotebooks={customNotebooks}
+      sources={sources}
+      threads={threads}
+      materials={materials}
+      notes={notes}
+      onOpenNotebook={(nb) => setActiveNotebookId(nb.id)}
+      onCreateNotebook={({ title, subtitle, color }) => {
+        const created: KnowledgeNotebook = {
+          id: `custom:${crypto.randomUUID()}`,
+          title,
+          subtitle,
+          color,
+          kind: 'custom',
+          createdAt: new Date().toISOString(),
+        };
+        customNotebookStore.update(old => [created, ...old]);
+        setActiveNotebookId(created.id);
+      }}
+      onRenameNotebook={(id, title) => {
+        customNotebookStore.update(old => old.map(nb => nb.id === id ? { ...nb, title } : nb));
+      }}
+      onDeleteNotebook={(id) => {
+        customNotebookStore.update(old => old.filter(nb => nb.id !== id));
+        if (activeNotebookId === id) setActiveNotebookId(null);
+      }}
+    />
+  );
 }

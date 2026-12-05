@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useCallback, useState } from 'react';
-import { AlertTriangle, BookOpen, CalendarDays, BrainCircuit, Home, Plus, RotateCcw, Presentation, LibraryBig, ChevronRight, Moon, PanelLeft, Sun } from 'lucide-react';
+import { AlertTriangle, BookOpen, CalendarDays, BrainCircuit, FlaskConical, Home, Plus, RotateCcw, Presentation, LibraryBig, ChevronRight, Moon, PanelLeft, Sun } from 'lucide-react';
 import { DailyBriefing } from '../study/DailyBriefing';
 import { Deadlines, useDeadlines } from '../study/Deadlines';
 import { FocusTimer } from '../study/FocusTimer';
@@ -15,6 +15,7 @@ import { RecoveryPlanReview } from './recovery/RecoveryPlanReview';
 import { SessionRecoveryFlow } from './recovery/SessionRecoveryFlow';
 import { ConfirmDialog } from './ui/ConfirmDialog';
 import { FeedbackToast, ToastMessage } from './ui/FeedbackToast';
+import { HelpTip } from './ui/UiPrimitives';
 import { Course, CourseItem, LearningNode, ModelAdaptationLog, RecoverySimulation, SessionStatus, StudentProfile, StudentStateSnapshot, StudySession, Task, UnifiedScheduleItem } from '../types';
 import { isNavItemActive, MainNavTab, transitionWorkflow } from '../workflow/workflow';
 import { useCourseWorkflow } from '../workflow/useCourseWorkflow';
@@ -23,6 +24,11 @@ import { readTheme, saveTheme } from './ui/theme';
 const KnowledgeHubView = lazy(async () => {
   const module = await import('./KnowledgeHubView');
   return { default: module.KnowledgeHubView };
+});
+
+const ScienceLabView = lazy(async () => {
+  const module = await import('../lab/ScienceLabView');
+  return { default: module.ScienceLabView };
 });
 
 interface RePlanDashboardViewProps {
@@ -111,6 +117,7 @@ export const RePlanDashboardView: React.FC<RePlanDashboardViewProps> = ({ studen
     { id: 'SCHEDULE' as const, label: 'Schedule', icon: CalendarDays, event: 'GO_SCHEDULE' as const },
     { id: 'KNOWLEDGE' as const, label: 'Knowledge Hub', icon: LibraryBig, event: 'GO_KNOWLEDGE' as const },
     { id: 'DEFENSE' as const, label: 'Defense Lab', icon: Presentation, event: 'GO_DEFENSE' as const },
+    { id: 'LAB' as const, label: 'Lab', icon: FlaskConical, event: 'GO_LAB' as const },
   ];
 
   const pageLabel = activeTab === 'RECOVERY_WIZARD' ? 'Recovery Plan'
@@ -135,7 +142,7 @@ export const RePlanDashboardView: React.FC<RePlanDashboardViewProps> = ({ studen
         <nav id="workspace-navigation" className="workspace-nav" aria-label="Main navigation">
           {[
             { label: 'Plan', items: [navItems[0], navItems[2]] },
-            { label: 'Study', items: [navItems[1], navItems[3], navItems[4]] },
+            { label: 'Study', items: [navItems[1], navItems[3], navItems[4], navItems[5]] },
           ].map(({ label, items }) => (
             <div key={label} className="workspace-nav-group" role="group" aria-label={label}>
               <p className="workspace-nav-caption" aria-hidden="true">{label}</p>
@@ -176,11 +183,25 @@ export const RePlanDashboardView: React.FC<RePlanDashboardViewProps> = ({ studen
           </ol>
         </nav>
         <div className="workspace-topbar-actions">
-          <button type="button" className="replan-button workspace-icon-button" data-variant="quiet" onClick={toggleTheme} aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} title={theme === 'light' ? 'Dark mode' : 'Light mode'}>
-            {theme === 'light' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+          <HelpTip
+            title="Điều hướng nhanh"
+            text="Mỗi mục có nút Ẩn/Hiện và dấu ? để giữ màn hình gọn."
+            items={[
+              'Today: Việc cần học ngay & deadline',
+              'Schedule: Lịch tuần & giờ bận',
+              'Courses: Bản đồ Neuron kiến thức',
+              'Knowledge Hub: Sổ tay 3 cột (Dữ liệu · Chat · Studio)',
+              'Defense Lab: Tập trình bày & phản biện',
+              'Lab: 96 mô phỏng trực quan (8 môn STEM)',
+            ]}
+            align="right"
+            label="Hướng dẫn các mục trên RePlan"
+          />
+          <button type="button" className="replan-button workspace-icon-button" data-variant="quiet" data-size="sm" onClick={toggleTheme} aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} title={theme === 'light' ? 'Dark mode' : 'Light mode'}>
+            {theme === 'light' ? <Moon size={17} aria-hidden="true" /> : <Sun size={17} aria-hidden="true" />}
           </button>
-          <button type="button" className="replan-button" onClick={() => setIsAddModalOpen(true)} title="Add course or session">
-            <Plus size={17} aria-hidden="true" /> Quick add
+          <button type="button" className="replan-button" data-size="sm" data-variant="primary" onClick={() => setIsAddModalOpen(true)} title="Add course or session">
+            <Plus size={16} aria-hidden="true" /> Quick add
           </button>
         </div>
       </header>
@@ -191,10 +212,15 @@ export const RePlanDashboardView: React.FC<RePlanDashboardViewProps> = ({ studen
         <FocusTimer />
         {activeTab === 'KNOWLEDGE' && (
           <Suspense fallback={<p role="status" className="text-slate-300">Loading Knowledge Hub…</p>}>
-            <KnowledgeHubView onTasksImported={() => { void workflow.refresh(); void fetchState(); }} onNavigateToCalendar={() => navigate({ type: 'GO_SCHEDULE' })} />
+            <KnowledgeHubView courses={workflow.courseItems} coursesLoading={workflow.isLoading} onTasksImported={() => { void workflow.refresh(); void fetchState(); }} onNavigateToCalendar={() => navigate({ type: 'GO_SCHEDULE' })} />
           </Suspense>
         )}
         {activeTab === 'DEFENSE' && <DefenseLab onSchedule={(item) => runAction('defenseReview', () => workflow.addCustomSchedule(item), 'Review session added to Schedule.', 'Unable to add the review session.')} />}
+        {activeTab === 'LAB' && (
+          <Suspense fallback={<p role="status" className="text-slate-300">Đang mở Phòng thí nghiệm…</p>}>
+            <ScienceLabView />
+          </Suspense>
+        )}
         {activeTab === 'HOME' && (
           <TodayDashboard
             student={student}

@@ -1,11 +1,13 @@
-import { Flashcards } from '../study/Flashcards';
-import { QuickNotes } from '../study/QuickNotes';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Brain,
-  MessageSquare,
   ArrowLeft,
+  Brain,
+  Layers,
+  MessageSquare,
+  StickyNote,
 } from 'lucide-react';
+import { Flashcards } from '../study/Flashcards';
+import { QuickNotes } from '../study/QuickNotes';
 import { CourseItem, NeuronNode, NeuronEdge, UnifiedScheduleItem } from '../types';
 import { NeuronGraphView } from './NeuronGraphView';
 import { CourseStudyChatView } from './CourseStudyChatView';
@@ -36,7 +38,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
   onScheduledSessionComplete,
   onScheduledSessionMissed,
 }) => {
-  const [activeTab, setActiveTab] = useState<'MAP' | 'CHAT' | 'SCHEDULE'>('MAP');
+  const [activeTab, setActiveTab] = useState<'MAP' | 'CHAT' | 'NOTES' | 'CARDS'>('MAP');
   const [activeTheoryNode, setActiveTheoryNode] = useState<NeuronNode | null>(null);
   const [activeQuizNode, setActiveQuizNode] = useState<NeuronNode | null>(null);
   const openedInitialNodeRef = useRef<string | null>(null);
@@ -54,80 +56,83 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
   const handleLessonCompleted = (nodeId: string) => onUpdateNodeStatus(nodeId, 'COMPLETED');
 
   const handleQuizCompleted = (nodeId: string, passed: boolean) => {
-    if (passed) {
-      void onUpdateNodeStatus(nodeId, 'COMPLETED');
-    } else {
-      void onUpdateNodeStatus(nodeId, 'FAILED');
-    }
+    void onUpdateNodeStatus(nodeId, passed ? 'COMPLETED' : 'FAILED');
   };
 
   const mapModel = buildNeuronMapModel(course, nodes);
-  const courseProgress = mapModel.totalCollectible > 0
-    ? Math.round((mapModel.collectedCount / mapModel.totalCollectible) * 100)
-    : 0;
+  const courseProgress =
+    mapModel.totalCollectible > 0
+      ? Math.round((mapModel.collectedCount / mapModel.totalCollectible) * 100)
+      : 0;
 
   return (
-    <div className="course-detail-workspace space-y-6 animate-fade-in max-w-6xl mx-auto">
-      {/* Header & Navigation Bar */}
-      <div className="replan-panel p-4 sm:p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-line pb-4">
-          <div className="flex items-center space-x-3">
-            <button
-              onClick={onBackToLibrary}
-              className="focus-ring p-2.5 rounded-2xl bg-slate-950 border border-line text-slate-400 hover:text-white transition"
-              title="Back to course library"
-              aria-label="Back to course list"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-
-            <div>
-              <span className="text-[11px] font-bold text-indigo-300">Learning space</span>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-white">{course.title}</h1>
-            </div>
-          </div>
-
-          <div className="flex items-center space-x-2 text-xs font-bold text-slate-400 bg-slate-950 border border-line px-3.5 py-2 rounded-2xl">
-            <span>Course progress:</span>
-            <span className="text-emerald-400 font-mono font-black">
-              {courseProgress}%
-            </span>
-          </div>
-        </div>
-
-        {/* Course Header Tabs */}
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="course-detail-workspace mx-auto max-w-6xl space-y-4 animate-fade-in">
+      <div className="replan-panel flex flex-wrap items-center justify-between gap-3 p-3.5 sm:px-5">
+        <div className="flex min-w-0 items-center gap-3">
           <button
-            onClick={() => setActiveTab('MAP')}
-            aria-pressed={activeTab === 'MAP'}
-            className={`focus-ring px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center space-x-2 ${
-              activeTab === 'MAP'
-                ? 'bg-indigo-600 text-white shadow-lg'
-                : 'text-slate-400 hover:text-white hover:bg-slate-950'
-            }`}
+            type="button"
+            onClick={onBackToLibrary}
+            className="replan-button shrink-0"
+            data-size="sm"
+            title="Back to course library"
+            aria-label="Back to course list"
           >
-            <Brain className="w-4 h-4" />
-            <span>Neuron map</span>
+            <ArrowLeft size={16} aria-hidden="true" />
           </button>
 
+          <div className="min-w-0">
+            <h1 className="truncate text-lg font-semibold sm:text-xl">{course.title}</h1>
+          </div>
+
+          <span className="replan-badge shrink-0 font-semibold tabular-nums" data-tone={courseProgress === 100 ? 'success' : undefined}>
+            {courseProgress}%
+          </span>
+        </div>
+
+        <div className="rp-segmented" role="tablist" aria-label="Không gian học tập">
           <button
-            onClick={() => setActiveTab('CHAT')}
-            aria-pressed={activeTab === 'CHAT'}
-            className={`focus-ring px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center space-x-2 ${
-              activeTab === 'CHAT'
-                ? 'bg-indigo-600 text-white shadow-lg'
-                : 'text-slate-400 hover:text-white hover:bg-slate-950'
-            }`}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'MAP'}
+            onClick={() => setActiveTab('MAP')}
+            className="rp-segmented-btn focus-ring"
           >
-            <MessageSquare className="w-4 h-4" />
-            <span>Ask learning assistant</span>
+            <Brain size={15} aria-hidden="true" />
+            <span>Neuron map</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'CHAT'}
+            onClick={() => setActiveTab('CHAT')}
+            className="rp-segmented-btn focus-ring"
+          >
+            <MessageSquare size={15} aria-hidden="true" />
+            <span>Ask AI</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'NOTES'}
+            onClick={() => setActiveTab('NOTES')}
+            className="rp-segmented-btn focus-ring"
+          >
+            <StickyNote size={15} aria-hidden="true" />
+            <span>Notes</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'CARDS'}
+            onClick={() => setActiveTab('CARDS')}
+            className="rp-segmented-btn focus-ring"
+          >
+            <Layers size={15} aria-hidden="true" />
+            <span>Flashcards</span>
           </button>
         </div>
       </div>
 
-      <div key={course.id}><QuickNotes courseId={course.id} /><Flashcards courseId={course.id} /></div>
-
-      {/* TAB CONTENTS */}
       {activeTab === 'MAP' && (
         <NeuronGraphView
           course={course}
@@ -149,7 +154,18 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
         />
       )}
 
-      {/* Theory Lesson Modal */}
+      {activeTab === 'NOTES' && (
+        <div key={`${course.id}-notes`} className="replan-panel p-4">
+          <QuickNotes courseId={course.id} />
+        </div>
+      )}
+
+      {activeTab === 'CARDS' && (
+        <div key={`${course.id}-cards`} className="replan-panel p-4">
+          <Flashcards courseId={course.id} />
+        </div>
+      )}
+
       {activeTheoryNode && (
         <TheoryLessonModal
           node={activeTheoryNode}
@@ -163,7 +179,6 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
         />
       )}
 
-      {/* Gamified Quiz Modal */}
       {activeQuizNode && (
         <GamifiedQuizModal
           node={activeQuizNode}
